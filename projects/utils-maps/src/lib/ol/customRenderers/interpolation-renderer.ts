@@ -101,6 +101,7 @@ export class InterpolationRenderer extends CanvasVectorLayerRenderer {
 
     private projection!: Projection;
     private bbox!: number[];
+    private warnedNoFeatures = false;
 
     constructor(layer: VectorLayer<VectorSource<FeatureLike>>, private settings: InterpolationRendererSettings) {
         super(layer);
@@ -138,12 +139,33 @@ export class InterpolationRenderer extends CanvasVectorLayerRenderer {
             return;
         }
         const projection = source.getProjection();
-        if(!projection){
-            console.error('no projection from source', source);
+        if (projection) {
+            this.projection = projection;
+            this.setupInterpolation(source as never);
+        }
+        // A source without projection is interpreted by ol as "features in the view projection".
+        // The view projection is only known during rendering, so in that case the shaders are
+        // set up on the first prepareFrame instead.
+    }
+
+    /**
+     * Parses the features of the source and creates the interpolation/colorization/arrangement
+     * shaders. Slow!
+     *
+     * If the source has no (point) features yet, nothing is created and `prepareFrame` retries.
+     */
+    private setupInterpolation(source: VectorSource): void {
+        if (!this.gl) {
             return;
         }
-        this.projection = projection;
-        const { coords, values, bboxDelta, maxVal } = this.parseData(source as never, this.settings.valueProperty, this.settings.maxEdgeLength);
+        const { coords, values, bboxDelta, maxVal } = this.parseData(source, this.settings.valueProperty, this.settings.maxEdgeLength);
+        if (coords.length === 0) {
+            if (!this.warnedNoFeatures) {
+                console.warn('interpolation renderer: source has no features yet, will retry on the next frame');
+                this.warnedNoFeatures = true;
+            }
+            return;
+        }
         const { observationsBbox, maxEdgeLengthBbox } = this.parseDataBbox(bboxDelta, coords, values, maxVal, this.settings.maxEdgeLength);
         this.bbox = bboxDelta;
 
@@ -164,15 +186,29 @@ export class InterpolationRenderer extends CanvasVectorLayerRenderer {
         const layerState = frameState.layerStatesArray[frameState.layerIndex];
         this.webGlCanvas.style.opacity = `${layerState.opacity}`;
 
-        if (frameState.viewState.projection !== this.projection) {
+        if (!this.arrangementShader) {
+            // Not set up yet (source without projection or without features at construction time).
+            // The view projection is only known here, so the shaders are created on demand.
+            // Returning false keeps ol from calling renderFrame on a half-initialized renderer.
+            if (!this.gl || !this.pointRenderer) {
+                return false;
+            }
+            this.projection = frameState.viewState.projection;
+            this.setupInterpolation(super.getLayer().getSource() as VectorSource);
+            if (!this.arrangementShader) {
+                return false;
+            }
+        } else if (frameState.viewState.projection !== this.projection) {
             this.projection = frameState.viewState.projection;
             const source = super.getLayer().getSource() as VectorSource;
             const { coords, values, bboxDelta, maxVal } = this.parseData(source, this.settings.valueProperty, this.settings.maxEdgeLength);
-            const { observationsBbox, maxEdgeLengthBbox } = this.parseDataBbox(bboxDelta, coords, values, maxVal, this.settings.maxEdgeLength);
-            this.updateInterpolationShader(this.settings.power, observationsBbox, maxEdgeLengthBbox);
-            this.runInterpolationShader(this.valueFb.fbo);
-            this.runColorizationShader(this.colorFb.fbo);
-            this.bbox = bboxDelta;
+            if (coords.length > 0) {
+                const { observationsBbox, maxEdgeLengthBbox } = this.parseDataBbox(bboxDelta, coords, values, maxVal, this.settings.maxEdgeLength);
+                this.updateInterpolationShader(this.settings.power, observationsBbox, maxEdgeLengthBbox);
+                this.runInterpolationShader(this.valueFb.fbo);
+                this.runColorizationShader(this.colorFb.fbo);
+                this.bbox = bboxDelta;
+            }
         }
 
         const c2pT = frameState.coordinateToPixelTransform;
@@ -199,6 +235,11 @@ export class InterpolationRenderer extends CanvasVectorLayerRenderer {
     public updateSettings(newSettings: InterpolationRendererSettings) {
         const oldSettings = this.settings;
         this.settings = newSettings;
+        if (!this.interpolationShader) {
+            // Not set up yet; the new settings will be applied by setupInterpolation on the first frame.
+            super.getLayer().changed();
+            return;
+        }
         if (newSettings.power !== oldSettings.power) {
             this.updateInterpolationShader(newSettings.power);
             this.runInterpolationShader(this.valueFb.fbo);

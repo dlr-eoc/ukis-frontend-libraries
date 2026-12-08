@@ -61,6 +61,9 @@
 
  
 ### Bug Fixes
+* **@dlr-eoc/utils-maps:**
+ - Handel no projection set if no features in `InterpolationLayer`.
+
 * **@dlr-eoc/utilities:**
  - Fix incorrect recursive function `flattenDeepArray`.
 
