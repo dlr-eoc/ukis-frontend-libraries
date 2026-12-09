@@ -35,6 +35,9 @@
  - Update `custom` source in `updateLayerParamsAndSource` to also update custom layers
  - Fix use `oldSource.id` in `updateSource()` if new `layer.id` not found in sources
 
+ ### Documentation
+ - Updating the [CLA](DLR_Individual_Contributor_License_Agreement_UKIS_2026.pdf)
+
 
 # [16.0.0](https://github.com/dlr-eoc/ukis-frontend-libraries/tree/v16.0.0) (2026-05-29) (update dependencies, new library ngx-ukis-ui-clarity and ngx-ukis-utilities, replace core-ui)
 

@@ -215,7 +215,7 @@ changes to be accepted, the CLA must be signed. It's a quick process, we promise
 
 
 [github]: https://github.com/dlr-eoc/frontend-libraries/
-[cla]: https://github.com/dlr-eoc/ukis-frontend-libraries/blob/main/DLR_Individual_Contributor_License_Agreement_UKIS.pdf
+[cla]: https://github.com/dlr-eoc/ukis-frontend-libraries/blob/main/DLR_Individual_Contributor_License_Agreement_UKIS_2026.pdf
 [coc]: https://github.com/dlr-eoc/ukis-frontend-libraries/blob/main/CODE_OF_CONDUCT.md
 [changelog]: https://github.com/dlr-eoc/ukis-frontend-libraries/blob/main/CHANGELOG.md
 [development]: https://github.com/dlr-eoc/ukis-frontend-libraries/blob/main/DEVELOPMENT.md
