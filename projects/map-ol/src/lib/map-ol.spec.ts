@@ -7,7 +7,7 @@ import { LayerGroup, CustomLayer } from '@dlr-eoc/services-layers';
 import { EocBasemapTile, OsmTileLayer } from '@dlr-eoc/base-layers-raster';
 import { of } from 'rxjs';
 import { MapStateService } from '@dlr-eoc/services-map-state';
-import { Component, Injectable, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Injectable, OnDestroy, OnInit, ChangeDetectionStrategy, input } from '@angular/core';
 import testFeatureData from '@dlr-eoc/shared-assets/geojson/testFeatureCollection.json';
 import olVectorLayer from 'ol/layer/Vector';
 import olTileLayer from 'ol/layer/Tile';
@@ -58,8 +58,8 @@ let instrumentedMockupCompId = 0;
   imports: [CommonModule]
 })
 class InstrumentedMockPopupComponent implements OnInit, OnDestroy {
-  @Input() initCallback!: (id: number) => void;
-  @Input() destroyCallback!: (id: number) => void;
+  readonly initCallback = input.required<(id: number) => void>();
+  readonly destroyCallback = input.required<(id: number) => void>();
   private id: number;
   public data = {};
 
@@ -69,11 +69,11 @@ class InstrumentedMockPopupComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.initCallback(this.id);
+    this.initCallback()(this.id);
   }
 
   ngOnDestroy(): void {
-    this.destroyCallback(this.id);
+    this.destroyCallback()(this.id);
   }
 }
 
@@ -81,8 +81,8 @@ function addSomeLayers(component: MapOlComponent, mapSvc: MapOlService) {
   const osmLayer = new OsmTileLayer();
   const EocBasemap = new EocBasemapTile();
   const baseLayers = [osmLayer, EocBasemap];
-  baseLayers.forEach(l => {
-    component.layersSvc.addLayer(l, 'Baselayers');
+  baseLayers.forEach((l) => {
+    component.layersSvc().addLayer(l, 'Baselayers');
   });
 
   //-----------------------------------------------
@@ -282,8 +282,8 @@ function addSomeLayers(component: MapOlComponent, mapSvc: MapOlService) {
     visible: true
   });
   let layers = [testVector, ukisOlLayerGroup, ukisOlLayerGroup2];
-  layers.forEach(l => {
-    component.layersSvc.addLayer(l, 'Layers');
+  layers.forEach((l) => {
+    component.layersSvc().addLayer(l, 'Layers');
   });
 
   return {
@@ -315,8 +315,8 @@ describe('MapOlComponent', () => {
 
 
     component = fixture.componentInstance;
-    component.layersSvc = new MockLayersService();
-    component.mapStateSvc = new MapStateService();
+    fixture.componentRef.setInput('layersSvc', new MockLayersService());
+    fixture.componentRef.setInput('mapState', new MapStateService());
     mapSvc = TestBed.inject(MapOlService);
     // fixture.detectChanges();
     await fixture.whenStable();
@@ -347,7 +347,7 @@ describe('MapOlComponent', () => {
 
   it('should set mapstate rotation', () => {
     //set rotation to 90°
-    component.mapStateSvc.setRotation(90);
+    component.mapStateSvc().setRotation(90);
     expect(mapSvc.getRotation()).toEqual(90);
   });
 
@@ -391,10 +391,10 @@ describe('MapOlComponent', () => {
         }]
       }
     });
-    component.layersSvc.addLayer(vectorLayer, 'Layers');
+    component.layersSvc().addLayer(vectorLayer, 'Layers');
 
     // layer has been added successfully
-    const layerFromService = component.layersSvc.getLayerById(vectorLayer.id) as VectorLayer;
+    const layerFromService = component.layersSvc().getLayerById(vectorLayer.id) as VectorLayer;
     expect(layerFromService).toBeTruthy();
     // layer has but one feature
     expect(layerFromService.data.features.length).toEqual(1);
@@ -411,7 +411,7 @@ describe('MapOlComponent', () => {
     // this ensures that there is no spooky-action-at-a-distance.
     expect(layerFromMap.getSource()?.getFeatures().length).toEqual(1);
 
-    component.layersSvc.updateLayer(vectorLayer);
+    component.layersSvc().updateLayer(vectorLayer);
     // now, after calling `updateLayer`, the data is present on the ol-layer
     const compLayers = component.map.getLayers().getArray()[1].getLayersArray()[0] as olVectorLayer<VectorSource>;
     expect(compLayers.getSource()?.getFeatures().length).toEqual(4);

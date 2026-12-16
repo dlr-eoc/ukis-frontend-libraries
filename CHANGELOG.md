@@ -16,6 +16,7 @@
 
 * **@dlr-eoc/map-ol**
  - ViewChild `mapDivView` is now signal.
+ - Inputs `layersSvc`, `mapState` (`mapStateSvc`), `controls` and `viewOptions` are now signal inputs (`input()`).
  - Selector change to 'ngx-ukis-map-ol'
 
 * **@dlr-eoc/map-cesium**

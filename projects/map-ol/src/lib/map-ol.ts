@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, Input, afterEveryRender, ElementRef, NgZone, effect, signal, inject, viewChild, afterNextRender, DestroyRef } from '@angular/core';
+import { Component, ViewEncapsulation, afterEveryRender, ElementRef, NgZone, effect, signal, inject, viewChild, afterNextRender, DestroyRef, input } from '@angular/core';
 
 
 import { IMapStateProjection, MapState, MapStateService, TepsgCode } from '@dlr-eoc/services-map-state';
@@ -76,10 +76,10 @@ const ID_KEY = 'id';
 export class MapOlComponent {
   mapDivView = viewChild.required<ElementRef>('mapDiv');
 
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapState') mapStateSvc!: MapStateService;
-  @Input('controls') controls!: IMapControls;
-  @Input('viewOptions') viewOptions!: olViewOptions;
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapStateSvc = input.required<MapStateService>({ alias: 'mapState' });
+  readonly controls = input<IMapControls | undefined>(undefined);
+  readonly viewOptions = input<olViewOptions | undefined>(undefined);
 
   map!: Map;
   subs: Subscription[] = [];
@@ -99,7 +99,7 @@ export class MapOlComponent {
     const effectRef = effect(() => {
       /** Subscribe to mapStateSvc before map is created */
       this.subscribeToMapState();
-      this.initMap(this.viewOptions);
+      this.initMap(this.viewOptions());
       /** subscribe to layers oninit so they get pulled after view init */
       this.subscribeToLayers();
       // TODO: refactor to signals
@@ -138,9 +138,9 @@ export class MapOlComponent {
       /**
        * Set the last MapState to Destroy. When the component is reinitialized, this MapState is used
        */
-      const lastMapState = this.mapStateSvc.getMapState().value;
+      const lastMapState = this.mapStateSvc().getMapState().value;
       lastMapState.options.notifier = 'user';
-      this.mapStateSvc.setMapState(lastMapState);
+      this.mapStateSvc().setMapState(lastMapState);
 
       if (this.map) {
         this.map.un('moveend', this.mapOnMoveend);
@@ -179,7 +179,7 @@ export class MapOlComponent {
            * Get last state from mapStateSvc and set it, so a User can set the initial MapState in a component on ngOnInit
            * Update map size before so view.fit can calculate correct center
            */
-          const oldMapState = this.mapStateSvc.getMapState().getValue();
+          const oldMapState = this.mapStateSvc().getMapState().getValue();
           this.setMapState(oldMapState);
           this.initialMapStateSet.set(true);
         }
@@ -475,18 +475,19 @@ export class MapOlComponent {
   private subscribeToLayers() {
     // ----------------------
     // add/remove layers
-    if (this.layersSvc) {
-      const baselayersAddRemoveOn = this.layersSvc.getBaseLayers().subscribe(layers => this.addUpdateBaseLayers(layers));
+    const layersSvc = this.layersSvc();
+    if (layersSvc) {
+      const baselayersAddRemoveOn = layersSvc.getBaseLayers().subscribe((layers) => this.addUpdateBaseLayers(layers));
       this.subs.push(baselayersAddRemoveOn);
-      const onLayers = this.layersSvc.getLayers().subscribe(layers => this.addUpdateLayers(layers, 'layers', ['baselayers']));
+      const onLayers = layersSvc.getLayers().subscribe((layers) => this.addUpdateLayers(layers, 'layers', ['baselayers']));
       this.subs.push(onLayers);
-      const onOverlays = this.layersSvc.getOverlays().subscribe(layers => this.addUpdateLayers(layers, 'overlays', ['baselayers', 'layers']));
+      const onOverlays = layersSvc.getOverlays().subscribe((layers) => this.addUpdateLayers(layers, 'overlays', ['baselayers', 'layers']));
       this.subs.push(onOverlays);
     }
   }
 
   private setMapState(mapState: MapState) {
-    const lastAction = this.mapStateSvc.getLastAction().getValue();
+    const lastAction = this.mapStateSvc().getLastAction().getValue();
     if (mapState.options.notifier === 'user') {
       if (lastAction === 'setExtent') {
         this.mapSvc.setExtent(mapState.extent, true);
@@ -506,18 +507,18 @@ export class MapOlComponent {
   }
 
   private setMapStateProjection(item: IMapStateProjection) {
-    const lastAction = this.mapStateSvc.getLastAction().getValue();
+    const lastAction = this.mapStateSvc().getLastAction().getValue();
     if (lastAction === 'setProjection' && item.epsg) {
       let projIsReg = this.mapSvc.registeredProjections.has(item.epsg);
-      const mapStateProjection = this.mapStateSvc.registeredProjections();
-      const isInStateSvc = mapStateProjection.find(p => p.code === item.epsg);
+      const mapStateProjection = this.mapStateSvc().registeredProjections();
+      const isInStateSvc = mapStateProjection.find((p) => p.code === item.epsg);
       if (!projIsReg && isInStateSvc) {
         this.mapSvc.registerProjection(isInStateSvc);
         projIsReg = this.mapSvc.registeredProjections.has(item.epsg);
       }
 
       if (!projIsReg) {
-        console.info(`Projection ${item} is not registered in mapSvc`, this.mapSvc.registeredProjections, 'MapState:', this.mapStateSvc.registeredProjections());
+        console.info(`Projection ${item} is not registered in mapSvc`, this.mapSvc.registeredProjections, 'MapState:', this.mapStateSvc().registeredProjections());
       }
 
       const proj = this.mapSvc.getProjection().getCode();
@@ -537,12 +538,12 @@ export class MapOlComponent {
       const layers = lg.getLayers();
       layers.forEach(l => {
         const id = l.get('id');
-        const ukisLayer = this.layersSvc.getLayerOrGroupById(id);
+        const ukisLayer = this.layersSvc().getLayerOrGroupById(id);
         if (ukisLayer) {
           if (ukisLayer instanceof Layer) {
-            this.layersSvc.updateLayer(ukisLayer);
+            this.layersSvc().updateLayer(ukisLayer);
           } else {
-            this.layersSvc.updateLayerGroup(ukisLayer);
+            this.layersSvc().updateLayerGroup(ukisLayer);
           }
         }
       });
@@ -550,23 +551,25 @@ export class MapOlComponent {
   }
 
   private subscribeToMapState() {
-    if (this.mapStateSvc) {
+    const mapStateSvc = this.mapStateSvc();
+    if (mapStateSvc) {
       /** .pipe(skip(1)) skips the first, e.g. initial value of the BehaviorSubject!! -- https://www.learnrxjs.io/learn-rxjs/operators/filtering/skip#why-use-skip  */
-      const mapStateOn = this.mapStateSvc.getMapState().pipe(skip(1)).subscribe(state => this.setMapState(state));
+      const mapStateOn = mapStateSvc.getMapState().pipe(skip(1)).subscribe((state) => this.setMapState(state));
       this.subs.push(mapStateOn);
     }
   }
 
   private subscribeToMapStateSetProjection() {
-    if (this.mapStateSvc) {
-      const mapStateOn = this.mapStateSvc.getProjection().subscribe(item => this.setMapStateProjection(item));
+    const mapStateSvc = this.mapStateSvc();
+    if (mapStateSvc) {
+      const mapStateOn = mapStateSvc.getProjection().subscribe((item) => this.setMapStateProjection(item));
       this.subs.push(mapStateOn);
     }
   }
 
   private subscribeToMapStateRegisterProjection() {
-    const registeredProjections = this.mapStateSvc.registeredProjections();
-    registeredProjections.forEach(p => {
+    const registeredProjections = this.mapStateSvc().registeredProjections();
+    registeredProjections.forEach((p) => {
       const hasProj = this.mapSvc.registeredProjections.has(p.code);
       if (!hasProj) {
         this.mapSvc.registerProjection(p);
@@ -576,7 +579,7 @@ export class MapOlComponent {
 
   private subscribeToMapEvents() {
     this.mapOnMoveend = (evt: olMapEvent) => {
-      const oldMapState = this.mapStateSvc.getMapState().getValue();
+      const oldMapState = this.mapStateSvc().getMapState().getValue();
       const zoom = this.mapSvc.getZoom() as number;
       const center = this.mapSvc.getCenter(true);
       const extent = this.mapSvc.getCurrentExtent(true);
@@ -586,7 +589,7 @@ export class MapOlComponent {
 
       const newCenter = { lat: parseFloat(`${center[1]}`), lon: parseFloat(`${center[0]}`) };
       const ms = new MapState(zoom, newCenter, { notifier: 'map' }, extent, nativeExtent, oldMapState.time, oldMapState.viewAngle, rotation, epsg);
-      this.mapStateSvc.setMapState(ms);
+      this.mapStateSvc().setMapState(ms);
     };
     this.map.on('moveend', this.mapOnMoveend);
 
@@ -620,11 +623,11 @@ export class MapOlComponent {
     });
 
     this.setControls();
-    if (!this.layersSvc) {
+    if (!this.layersSvc()) {
       console.log('there is no layersSvc as defined!');
     }
 
-    if (!this.mapStateSvc) {
+    if (!this.mapStateSvc()) {
       console.log('there is no mapStateSvc as defined!');
     }
   }
@@ -640,71 +643,72 @@ export class MapOlComponent {
       this.map.getControls().clear();
     }
 
-    if (this.controls && this.map) {
-      if (this.controls.attribution !== false) {
+    const controls = this.controls();
+    if (controls && this.map) {
+      if (controls.attribution !== false) {
         let attributionOptions = {
           collapsible: true,
           collapsed: false
         };
-        if (typeof this.controls.attribution === 'object') {
-          attributionOptions = Object.assign(attributionOptions, this.controls.attribution);
+        if (typeof controls.attribution === 'object') {
+          attributionOptions = Object.assign(attributionOptions, controls.attribution);
         }
         const attribution = new Attribution(attributionOptions);
         tempControls.push(attribution);
       }
-      if (this.controls.scaleLine) {
+      if (controls.scaleLine) {
         let scaleLineOptions = {};
-        if (typeof this.controls.scaleLine === 'object') {
-          scaleLineOptions = Object.assign(scaleLineOptions, this.controls.scaleLine);
+        if (typeof controls.scaleLine === 'object') {
+          scaleLineOptions = Object.assign(scaleLineOptions, controls.scaleLine);
         }
         const scaleLineControl = new ScaleLine(scaleLineOptions);
         tempControls.push(scaleLineControl);
       }
-      if (this.controls.zoom !== false) {
+      if (controls.zoom !== false) {
         let zoomOptions = {};
-        if (typeof this.controls.zoom === 'object') {
-          zoomOptions = Object.assign(zoomOptions, this.controls.zoom);
+        if (typeof controls.zoom === 'object') {
+          zoomOptions = Object.assign(zoomOptions, controls.zoom);
         }
         const zoomControl = new Zoom(zoomOptions);
         tempControls.push(zoomControl);
       }
-      if (this.controls.mousePosition) {
+      if (controls.mousePosition) {
         let mousePositionOptions = {
           coordinateFormat: (coordinate: any) => {
             return toStringXY(coordinate, 2);
           },
           projection: 'EPSG:4326'
         };
-        if (typeof this.controls.mousePosition === 'object') {
-          mousePositionOptions = Object.assign(mousePositionOptions, this.controls.mousePosition);
+        if (typeof controls.mousePosition === 'object') {
+          mousePositionOptions = Object.assign(mousePositionOptions, controls.mousePosition);
         }
         const mousePosition = new olMousePosition(mousePositionOptions);
         tempControls.push(mousePosition);
       }
-      if (this.controls.fullScreen) {
+      if (controls.fullScreen) {
         let fullScreenOptions = {};
-        if (typeof this.controls.fullScreen === 'object') {
-          fullScreenOptions = Object.assign(fullScreenOptions, this.controls.fullScreen);
+        if (typeof controls.fullScreen === 'object') {
+          fullScreenOptions = Object.assign(fullScreenOptions, controls.fullScreen);
         }
         const fullScreen = new olFullScreen(fullScreenOptions);
         tempControls.push(fullScreen);
       }
-      if (this.controls.overviewMap) {
+      if (controls.overviewMap) {
         let overviewMapOptions = {
           layers: [new olTileLayer({
             source: new olOSM()
           })]
         };
-        if (typeof this.controls.overviewMap === 'object') {
-          overviewMapOptions = Object.assign(overviewMapOptions, this.controls.overviewMap);
+        if (typeof controls.overviewMap === 'object') {
+          overviewMapOptions = Object.assign(overviewMapOptions, controls.overviewMap);
         }
         const overviewMap = new olOverviewMap(overviewMapOptions);
         tempControls.push(overviewMap);
       }
-      if (this.controls.rotate) {
+      if (controls.rotate) {
         let rotateOptions = {};
-        if (typeof this.controls.rotate === 'object') {
-          rotateOptions = Object.assign(rotateOptions, this.controls.rotate);
+        if (typeof controls.rotate === 'object') {
+          rotateOptions = Object.assign(rotateOptions, controls.rotate);
         }
         const rotate = new olRotate(rotateOptions);
         tempControls.push(rotate);
