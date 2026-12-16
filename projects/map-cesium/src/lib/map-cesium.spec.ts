@@ -39,8 +39,8 @@ function addSomeLayers(component: MapCesiumComponent) {
   const osmLayer = new OsmTileLayer();
   const EocBasemap = new EocBasemapTile();
   const baseLayers = [osmLayer, EocBasemap];
-  baseLayers.forEach(l => {
-    component.twoDlayersSvc.addLayer(l, 'Baselayers');
+  baseLayers.forEach((l) => {
+    component.twoDlayersSvc()!.addLayer(l, 'Baselayers');
   });
 
   //-----------------------------------------------
@@ -104,8 +104,8 @@ function addSomeLayers(component: MapCesiumComponent) {
 
 
   let layers = [testVector, ukisGeoJsonLayer];
-  layers.forEach(l => {
-    component.twoDlayersSvc.addLayer(l, 'Layers');
+  layers.forEach((l) => {
+    component.twoDlayersSvc()!.addLayer(l, 'Layers');
   });
 
   return {
@@ -135,14 +135,14 @@ describe('MapCesiumComponent', () => {
 
     mapSvc = TestBed.inject(MapCesiumService);
 
-    component.twoDlayersSvc = new LayersService();
-    component.mapStateSvc = new MapStateService();
+    fixture.componentRef.setInput('twoDlayersSvc', new LayersService());
+    fixture.componentRef.setInput('mapState', new MapStateService());
 
     const controls: ICesiumControls = {
       globeColor: '#00FF00'
     }
 
-    component.controls = controls;
+    fixture.componentRef.setInput('controls', controls);
     (window as Record<string, any>)['CESIUM_BASE_URL'] = 'assets/cesium/';
 
 
@@ -155,7 +155,7 @@ describe('MapCesiumComponent', () => {
       rotation: 0,
       viewAngle: 0
     };
-    component.mapStateSvc.setMapState(startState);
+    component.mapStateSvc().setMapState(startState);
 
 
     await fixture.whenStable();
@@ -166,8 +166,8 @@ describe('MapCesiumComponent', () => {
   });
 
   it('should have inputs set', () => {
-    expect(component.mapStateSvc).toBeTruthy();
-    expect(component.twoDlayersSvc).toBeTruthy();
+    expect(component.mapStateSvc()).toBeTruthy();
+    expect(component.twoDlayersSvc()).toBeTruthy();
     expect(component.mapSvc).toBeTruthy();
   });
 
@@ -179,7 +179,7 @@ describe('MapCesiumComponent', () => {
 
   it('should set mapstate rotation', async () => {
     //set rotation to 90°
-    component.mapStateSvc.setRotation(90); // here we would need to pass flyToOptions.complete cb 
+    component.mapStateSvc().setRotation(90); // here we would need to pass flyToOptions.complete cb
     // we have to wait for the flyTo to finish -> mapStateSvc.setRotation -> mapSvc.setRotation
     await new Promise(resolve => setTimeout(resolve, 2000));
     // some radians to degree conversions are made, so there are some rounding errors to be expected
@@ -188,7 +188,7 @@ describe('MapCesiumComponent', () => {
 
   it('should set mapstate view angle', async () => {
     //set view angle to 55°
-    component.mapStateSvc.setViewAngle(55);
+    component.mapStateSvc().setViewAngle(55);
     // we have to wait for the flyTo to finish
     await new Promise(resolve => setTimeout(resolve, 2000));
     // some radians to degree conversions are made, so there are some rounding errors to be expected

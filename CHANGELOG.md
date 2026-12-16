@@ -20,6 +20,7 @@
  - Selector change to 'ngx-ukis-map-ol'
 
 * **@dlr-eoc/map-cesium**
+ - Inputs `twoDlayersSvc`, `threeDlayersSvc`, `mapState` (`mapStateSvc`), `controls`, `timeInterval` and `startTime` are now signal inputs (`input()`).
  - Selector change to 'ngx-ukis-map-cesium'
 
 * **@dlr-eoc/map-maplibre**

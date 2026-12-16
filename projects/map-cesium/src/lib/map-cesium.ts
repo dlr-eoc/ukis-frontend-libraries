@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild, ViewEncapsulation, input } from '@angular/core';
 import { IMapStateOptions, MapState, MapStateService } from '@dlr-eoc/services-map-state';
 import { Subscription, Subject } from 'rxjs';
 import { skip } from 'rxjs/operators';
@@ -43,12 +43,12 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('cesiumMapDiv') mapDivView!: ElementRef;
   @ViewChild('cesiumCreditDiv') creditDivView!: ElementRef;
-  @Input('twoDlayersSvc') twoDlayersSvc!: LayersService;
-  @Input('threeDlayersSvc') threeDlayersSvc!: LayersService;
-  @Input('mapState') mapStateSvc!: MapStateService;
-  @Input('controls') controls!: ICesiumControls;
-  @Input('timeInterval') timeInterval?: string[];
-  @Input('startTime') startTime?: string | null;
+  readonly twoDlayersSvc = input<LayersService | undefined>(undefined);
+  readonly threeDlayersSvc = input<LayersService | undefined>(undefined);
+  readonly mapStateSvc = input.required<MapStateService>({ alias: 'mapState' });
+  readonly controls = input.required<ICesiumControls>();
+  readonly timeInterval = input<string[] | undefined>(undefined);
+  readonly startTime = input<(string | null) | undefined>(undefined);
 
   viewer!: Viewer;
   subs: Subscription[] = [];
@@ -59,17 +59,18 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor() { }
 
   ngOnInit(): void {
-    if (!this.twoDlayersSvc) {
+    if (!this.twoDlayersSvc()) {
       console.error(`provide a LayersService as Input to ngx-ukis-map-cesium`);
     }
-    if (!this.mapStateSvc) {
+    if (!this.mapStateSvc()) {
       console.error(`provide a MapStateService as Input to ngx-ukis-map-cesium`);
     }
     this.mapSvc.removeAll2DLayers();
 
     //Set start time, if available
-    if (this.startTime) {
-      this.mapSvc.initTime(this.startTime);
+    const startTime = this.startTime();
+    if (startTime) {
+      this.mapSvc.initTime(startTime);
     }
   }
   ngAfterViewInit(): void {
@@ -78,7 +79,7 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
     /** Get last state from mapStateSvc and set it, so a User can set the initial MapState in a component */
-    const oldMapState = this.mapStateSvc.getMapState().getValue();
+    const oldMapState = this.mapStateSvc().getMapState().getValue();
     this.setMapState(oldMapState);
     // set viewAngle and rotation seperatly again, as their values are not set by the viewer the first time
     this.mapSvc.setViewAngle(oldMapState.viewAngle);
@@ -95,7 +96,7 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
      * Set the last MapState on Destroy. When the component is reinitialized, this MapState is used
      */
     const lastMapState = this.calcMapStateFromCamera('user');
-    this.mapStateSvc.setMapState(lastMapState);
+    this.mapStateSvc().setMapState(lastMapState);
 
     /** clean up all events on destroy */
     this.subs.forEach(s => s.unsubscribe());
@@ -111,10 +112,11 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public initMap() {
     if (this.mapDivView.nativeElement) {
-      if (this.timeInterval) {
-        this.mapSvc.setTimeInterval(this.timeInterval);
+      const timeInterval = this.timeInterval();
+      if (timeInterval) {
+        this.mapSvc.setTimeInterval(timeInterval);
       }
-      this.mapSvc.setControls(this.controls);
+      this.mapSvc.setControls(this.controls());
       const cesiumView = this.mapSvc.createMap(this.mapDivView.nativeElement);
       this.viewer = cesiumView.viewer;
       this.mapCreated.next(true);
@@ -124,38 +126,41 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
   private subscribeToLayers() {
 
     // 2D layer
-    if (this.twoDlayersSvc) {
-      const onBaselayers = this.twoDlayersSvc.getBaseLayers().subscribe(layers => this.addUpdateBaseLayers(layers));
+    const twoDlayersSvc = this.twoDlayersSvc();
+    if (twoDlayersSvc) {
+      const onBaselayers = twoDlayersSvc.getBaseLayers().subscribe((layers) => this.addUpdateBaseLayers(layers));
       this.subs.push(onBaselayers);
 
-      const onLayers = this.twoDlayersSvc.getLayers().subscribe(layers => this.addUpdate2DLayers(layers, 'layers'));
+      const onLayers = twoDlayersSvc.getLayers().subscribe((layers) => this.addUpdate2DLayers(layers, 'layers'));
       this.subs.push(onLayers);
 
-      const onOverlays = this.twoDlayersSvc.getOverlays().subscribe(layers => this.addUpdate2DLayers(layers, 'overlays'));
+      const onOverlays = twoDlayersSvc.getOverlays().subscribe((layers) => this.addUpdate2DLayers(layers, 'overlays'));
       this.subs.push(onOverlays);
     }
 
     // 3D layer
-    if (this.threeDlayersSvc) {
+    const threeDlayersSvc = this.threeDlayersSvc();
+    if (threeDlayersSvc) {
 
-      const onTerrainLayers = this.threeDlayersSvc.getBaseLayers().subscribe(layers => this.addUpdateTerrainLayers(layers));
+      const onTerrainLayers = threeDlayersSvc.getBaseLayers().subscribe((layers) => this.addUpdateTerrainLayers(layers));
       this.subs.push(onTerrainLayers);
 
-      const on3DLayers = this.threeDlayersSvc.getLayers().subscribe(layers => this.addUpdate3DLayers(layers, 'layers'));
+      const on3DLayers = threeDlayersSvc.getLayers().subscribe((layers) => this.addUpdate3DLayers(layers, 'layers'));
       this.subs.push(on3DLayers);
 
     }
   }
 
   private subscribeToMapState() {
-    if (this.mapStateSvc) {
-      const mapStateOn = this.mapStateSvc.getMapState().pipe(skip(1)).subscribe(state => this.setMapState(state));
+    const mapStateSvc = this.mapStateSvc();
+    if (mapStateSvc) {
+      const mapStateOn = mapStateSvc.getMapState().pipe(skip(1)).subscribe((state) => this.setMapState(state));
       this.subs.push(mapStateOn);
     }
   }
 
   private setMapState(mapState: MapState) {
-    const lastAction = this.mapStateSvc.getLastAction().getValue();
+    const lastAction = this.mapStateSvc().getLastAction().getValue();
     if (mapState.options.notifier === 'user') {
       if (lastAction === 'setExtent') {
         this.mapSvc.setExtent(mapState.extent, true);
@@ -176,7 +181,7 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private calcMapStateFromCamera(notifier: IMapStateOptions['notifier']) {
-    const time = this.mapStateSvc.getMapState().getValue().time;
+    const time = this.mapStateSvc().getMapState().getValue().time;
     const zoom = this.mapSvc.getZoom();
     const newCenter = this.mapSvc.getCenter();
     const extent = this.mapSvc.getCurrentExtent();
@@ -190,10 +195,11 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
   private subscribeToMapEvents() {
     this.viewer.camera.changed.addEventListener((evt) => {
       const ms = this.calcMapStateFromCamera('map');
-      this.mapStateSvc.setMapState(ms);
+      this.mapStateSvc().setMapState(ms);
     });
 
-    if (this.controls.infoBox) {
+    const controls = this.controls();
+    if (controls.infoBox) {
       //Changing entitiy parameters for the display in he infoBox window
       this.viewer.selectedEntityChanged.addEventListener(() => {
         const entity = this.viewer.selectedEntity;
@@ -221,7 +227,7 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     //Show the popup on click
-    if (this.controls.enablePopups) {
+    if (controls.enablePopups) {
       const cesiumEventHandler = new ScreenSpaceEventHandler(this.viewer.scene.canvas);
       cesiumEventHandler.setInputAction((e: any) => {
         //get camera ray at picked position and get layer features at picked location
