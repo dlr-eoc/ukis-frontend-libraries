@@ -43,7 +43,7 @@ import { Extent, getCenter as olGetCenter } from 'ol/extent';
 import olMapBrowserEvent from 'ol/MapBrowserEvent';
 
 import { Fill as olFill, Stroke as olStroke, Style as olStyle } from 'ol/style';
-import { CommonModule } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { EPSG_3031_Def, EPSG_4326_Def, WebMercator, WGS84 } from '@dlr-eoc/services-map-state';
 import { toSize } from 'ol/size';
 import und from '@angular/common/locales/und';
@@ -116,7 +116,7 @@ const createMapTarget = (size: number[]) => {
   selector: 'app-mock-popup',
   template: `<div>{{ data() | json }}</div>`,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule]
+  imports: [JsonPipe]
 })
 class MockPopupComponent {
   readonly data = input<any>(undefined);

@@ -18,7 +18,7 @@ import olGeoJSON from 'ol/format/GeoJSON';
 import olMap from 'ol/Map';
 import olMapBrowserEvent from 'ol/MapBrowserEvent';
 import { MapOlService } from './map-ol-svc';
-import { CommonModule } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import VectorSource from 'ol/source/Vector';
 import MapBrowserEvent from 'ol/MapBrowserEvent';
 
@@ -55,7 +55,7 @@ let instrumentedMockupCompId = 0;
   selector: 'app-mock-popup',
   template: `<div>{{ data | json }}</div>`,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule]
+  imports: [JsonPipe]
 })
 class InstrumentedMockPopupComponent implements OnInit, OnDestroy {
   readonly initCallback = input.required<(id: number) => void>();
