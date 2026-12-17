@@ -209,12 +209,6 @@ There are two ways to include libraries in a frontend-project:
 - use `ng build --watch=true`
 - `npm link ../frontend-libraries/dist/<projectname>` in your project
 
-##### Building side by side - method 2: using `buildAndLink.sh`
-We have provided a script for this purpose: `bash scripts/buildAndLink.sh <libraryName> <frontendProjectName>`. 
-Note that this script assumes that the project- and the libraries-directories are placed side by side in the same folder.
-For example, assume that the folders `frontend-libraries` and `project-mariss` are situated in the same directory. 
-Then executing `bash frontend-libraries/buildAndLink.sh services-owc-json project-mariss` will build the library `frontend-libraries/projects/services-owc-json` and link it into `project-mariss/node_modules/@dlr-eoc/services-owc-json`.
-
 
 
 # How to install Packages from GitHub
