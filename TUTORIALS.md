@@ -230,7 +230,7 @@ To enable more interaction with the application we are now adding the layer cont
 <clr-vertical-nav [clrVerticalNavCollapsible]="true" [clr-nav-level]="2" class="right">
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="world" title="Overlays" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="world" title="Overlays" clrVerticalNavIcon></clr-icon>
     Overlays
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ukis-layer-control [layersSvc]="layerSvc" [mapStateSvc]="mapStateSvc" [layerfilter]="'Overlays'">
@@ -239,7 +239,7 @@ To enable more interaction with the application we are now adding the layer cont
   </clr-vertical-nav-group>
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="layers" clrVerticalNavIcon title="layers"></cds-icon>
+    <clr-icon shape="layers" clrVerticalNavIcon title="layers"></clr-icon>
     Layers
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ukis-layer-control [layersSvc]="layerSvc" [mapStateSvc]="mapStateSvc"></ukis-layer-control>
@@ -247,7 +247,7 @@ To enable more interaction with the application we are now adding the layer cont
   </clr-vertical-nav-group>
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="world" title="Baselayers" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="world" title="Baselayers" clrVerticalNavIcon></clr-icon>
     Baselayers
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ukis-base-layer-control [layersSvc]="layerSvc" [mapStateSvc]="mapStateSvc"></ukis-base-layer-control>

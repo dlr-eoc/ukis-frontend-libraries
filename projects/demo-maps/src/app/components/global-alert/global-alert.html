@@ -3,7 +3,7 @@
     <div class="alert-items">
       <div class="alert-item static">
         <div class="alert-icon-wrapper">
-          <cds-icon class="alert-icon" shape="info-circle"></cds-icon>
+          <clr-icon class="alert-icon" shape="info-circle"></clr-icon>
         </div>
         <div class="alert-text" [innerHTML]=alert()?.text></div>
         @if (alert()?.actions) {
@@ -18,7 +18,7 @@
     </div>
     @if (alert()?.closeable) {
       <button type="button" class="close" aria-label="alert close" (click)="close()">
-        <cds-icon aria-hidden="true" shape="window-close"></cds-icon>
+        <clr-icon aria-hidden="true" shape="window-close"></clr-icon>
       </button>
     }
   </div>

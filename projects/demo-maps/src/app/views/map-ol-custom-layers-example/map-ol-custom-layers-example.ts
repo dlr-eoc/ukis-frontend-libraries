@@ -60,8 +60,20 @@ export class MapOlCustomLayersExample {
   public mapSvc = inject(MapOlService);
   constructor() {
 
-    const icon = document.createElement('spawn');
-    icon.innerHTML = '<cds-icon shape="world"></cds-icon>';
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    const iconShape = ClarityIcons.getIconShape('world');
+    if (!iconShape || typeof iconShape === 'string' || !iconShape.outline) {
+      throw new Error('The Clarity "world" icon outline is not registered.');
+    }
+
+    const iconSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    iconSvg.setAttribute('viewBox', '0 0 36 36');
+    iconSvg.setAttribute('width', '1em');
+    iconSvg.setAttribute('height', '1em');
+    iconSvg.setAttribute('fill', 'currentColor');
+    iconSvg.innerHTML = iconShape.outline;
+    icon.appendChild(iconSvg);
 
     this.controls = {
       attribution: true,

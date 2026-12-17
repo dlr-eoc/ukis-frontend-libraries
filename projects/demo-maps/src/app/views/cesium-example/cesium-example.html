@@ -16,7 +16,7 @@
 <clr-vertical-nav [clrVerticalNavCollapsible]="true" [clr-nav-level]="2" class="right">
   @if (!is2dMap()) {
     <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers three-d-layer-control">
-      <cds-icon shape="block" clrVerticalNavIcon title="tilelayers"></cds-icon>
+      <clr-icon shape="block" clrVerticalNavIcon title="tilelayers"></clr-icon>
       3D Tilelayers
       <clr-vertical-nav-group-children class="padding title-ellipsis">
         <ngx-ukis-layer-control [layersSvc]="threeDlayerSvc" [layersSort]="false" [mapStateSvc]="mapStateSvc"></ngx-ukis-layer-control>
@@ -26,7 +26,7 @@
 
   @if (!is2dMap()) {
     <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-      <cds-icon shape="world" title="terain" clrVerticalNavIcon></cds-icon>
+      <clr-icon shape="world" title="terain" clrVerticalNavIcon></clr-icon>
       3D Terrain
       <clr-vertical-nav-group-children class="padding title-ellipsis">
         <ngx-ukis-base-layer-control [layersSvc]="threeDlayerSvc" [mapStateSvc]="mapStateSvc"></ngx-ukis-base-layer-control>
@@ -35,7 +35,7 @@
   }
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="world" title="Overlays" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="world" title="Overlays" clrVerticalNavIcon></clr-icon>
     Overlays
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ngx-ukis-layer-control [layersSvc]="twoDlayerSvc" [mapStateSvc]="mapStateSvc" [layersSort]="false" [layerfilter]="'Overlays'">
@@ -44,7 +44,7 @@
   </clr-vertical-nav-group>
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="layers" clrVerticalNavIcon title="layers"></cds-icon>
+    <clr-icon shape="layers" clrVerticalNavIcon title="layers"></clr-icon>
     Layers
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ngx-ukis-layer-control [layersSvc]="twoDlayerSvc" [mapStateSvc]="mapStateSvc"></ngx-ukis-layer-control>
@@ -52,7 +52,7 @@
   </clr-vertical-nav-group>
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="world" title="Baselayers" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="world" title="Baselayers" clrVerticalNavIcon></clr-icon>
     Baselayers
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ngx-ukis-base-layer-control [layersSvc]="twoDlayerSvc" [mapStateSvc]="mapStateSvc"></ngx-ukis-base-layer-control>
@@ -60,7 +60,7 @@
   </clr-vertical-nav-group>
 
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers">
-    <cds-icon shape="cog" title="Actions" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="cog" title="Actions" clrVerticalNavIcon></clr-icon>
     Actions
     <clr-vertical-nav-group-children class="padding title-ellipsis">
 
@@ -74,13 +74,13 @@
 
   @if (is2dMap()) {
     <a clrVerticalNavLink class="iconButton" (click)="changeMapDimension()">
-      <cds-icon shape="block" title="3D View" clrVerticalNavIcon></cds-icon>
+      <clr-icon shape="block" title="3D View" clrVerticalNavIcon></clr-icon>
       3D View
     </a>
   }
   @if (!is2dMap()) {
     <a clrVerticalNavLink class="iconButton" (click)="changeMapDimension()">
-      <cds-icon shape="map" title="2D View" clrVerticalNavIcon></cds-icon>
+      <clr-icon shape="map" title="2D View" clrVerticalNavIcon></clr-icon>
       2D View
     </a>
   }

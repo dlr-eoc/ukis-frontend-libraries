@@ -84,7 +84,7 @@ addBaselayers() {
 ```
 <clr-vertical-nav [clrVerticalNavCollapsible]="true" [clr-nav-level]="2">
   <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="false" class="layers" title="Coordinates">
-    <cds-icon shape="compass" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="compass" clrVerticalNavIcon></clr-icon>
     Coordinates
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ngx-ukis-mouse-position [mapSvc]="mapSvc" [mapState]="mapStateSvc"></ngx-ukis-mouse-position>
@@ -97,7 +97,7 @@ addBaselayers() {
 #### add the following to a route-view.component.html
 ```
 <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="false" class="layers" title="Projection">
-    <cds-icon shape="map" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="map" clrVerticalNavIcon></clr-icon>
     Projection
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ngx-ukis-projection-switch [mapSvc]="mapSvc" [projectionList]="projections" [fitViewToNewExtent]="true" [mapStateSvc]="mapStateSvc"></ngx-ukis-projection-switch>
@@ -154,7 +154,7 @@ constructor(
 #### add the following to a route-view.component.html
 ```
 <clr-vertical-nav-group [clrVerticalNavGroupExpanded]="true" class="layers" title="Navigator">
-    <cds-icon shape="compass" clrVerticalNavIcon></cds-icon>
+    <clr-icon shape="compass" clrVerticalNavIcon></clr-icon>
     Navigator
     <clr-vertical-nav-group-children class="padding title-ellipsis">
       <ukis-map-navigator [mapState]="mapStateSvc"></ukis-map-navigator>
