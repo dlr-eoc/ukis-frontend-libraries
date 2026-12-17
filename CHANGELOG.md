@@ -37,10 +37,21 @@
  - All component inputs are now signal inputs (`input()`): `ukis-title`, `ukis-short-title` and `ukis-version` on `<ngx-ukis-header>`; `layersSvc`, `mapStateSvc`, `layerfilter`, `layersSort` and `groupLayersSort` on `<ngx-ukis-layer-control>`; `layersSvc` and `mapStateSvc` on `<ngx-ukis-base-layer-control>`; `layersSvc`, `mapState`, `layer`, `group`, `layerGroups`, `expanded`, `expandable` and `sorting` on `<ngx-ukis-layerentry>`; `layersSvc`, `mapState`, `group`, `layerGroups`, `groupSort` and `groupLayersSort` on `<ngx-ukis-layerentry-group>`; `mapSvc` and `mapState` on `<ngx-ukis-mouse-position>`; `mapStateSvc` on `<ngx-ukis-map-navigator>`; `mapSvc`, `mapState`, `projectionList`, `fitViewToNewExtent` and `setViewExtent` on `<ngx-ukis-projection-switch>`.
  - Output `update` on `<ngx-ukis-layerentry>` is now a signal output (`output()`).
 
+* **@dlr-eoc/ngx-ukis-utilities**
+ - `DynamicComponent`: `@Input() dynamicComponent` and `@Output() dynamicComponentChange` are replaced by `input()` and `output()`. Existing bindings (`[dynamicComponent]`, `(dynamicComponentChange)`, `[(dynamicComponent)]`) keep working. `dynamicComponentChange` emits the same, in-place updated `IDynamicComponent` object when the bound component emits an `<input>Change` value.
+  - `DynamicComponent` sets the inputs of the dynamically created component via `ComponentRef.setInput`, so signal inputs (`input()`, `model()`) now work in addition to `@Input()` properties. Outputs are subscribed via `subscribe()`, so `EventEmitter` (`@Output()`) and signal outputs (`output()`, incl. the implicit output of a `model()`) both work.
+  - `loadComponent()`, `setInputOutputs()`, `ngOnInit()`, `ukisAddHost`, `viewContainerRef` and `subs` are no longer public. `componentRef` is `undefined` until the component is created.
+
 * **@dlr-eoc/services-ogc**
  - Use `WmtsClient` from `@dlr-eoc/utils-ogc` and parse with `ol` not `jsonix`. `WmtsClientService.getCapabilities` now returns an OpenLayers-parsed capabilities object (capitalized keys, e.g. `Contents.TileMatrixSet`) instead of the old `jsonix` lowercase shape (e.g. `contents.tileMatrixSet`), and the default `version` changed from `'1.1.0'` to `'1.0.0'`.
 
 ### Features
+* **@dlr-eoc/ngx-ukis-utilities**
+ - `IDynamicComponent.inputs` supports signals: a signal (`WritableSignal` or `computed`) is unwrapped and tracked, so the input follows it. A `WritableSignal` is also written back when the component emits `<input>Change`. To pass a signal itself as the input value, wrap it, e.g. `{ source: { signal: mySignal } }`.
+ - `IDynamicComponent.outputs` supports signals: a `WritableSignal` as handler is written with `set()` when the output emits. If it is registered as the handler of `<input>Change` and `inputs` has the matching entry, it is bound two-way, so changes of the signal are also pushed to the input.
+ - `DynamicComponent` re-creates the component when `IDynamicComponent.component` changes (previously the old instance stayed).
+
+
 * **@dlr-eoc/utils-ogc**
  - Add `WmtsClient` based on `ol/format/WMTSCapabilities`.
 
