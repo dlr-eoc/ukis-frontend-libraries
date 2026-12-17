@@ -9,6 +9,7 @@ import {
   input,
   isSignal,
   output,
+  reflectComponentType,
   Signal,
   Type,
   untracked,
@@ -183,7 +184,15 @@ export class DynamicComponent {
   const ref = this.componentRef;
   if (!ref) return;
 
+  // template names (aliases) of the inputs the component declares; this is what setInput resolves by
+  const declared = new Set(
+    reflectComponentType(dc.component)?.inputs.map(i => i.templateName) ?? []
+  );
+
   Object.keys(values).forEach((inputName) => {
+    // e.g. `layer` is passed by layerentry to every dynamic component, but not every component declares it
+    if (!declared.has(inputName)) return;
+
     const value = values[inputName];
     if (value === undefined) return;
     if (!signalDriven.has(inputName) && this.ownInputs.has(inputName) && Object.is(value, this.originValues[inputName])) return;
