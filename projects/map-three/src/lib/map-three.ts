@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import { MapOlService } from '@dlr-eoc/map-ol';
 import { MapThreeService } from './map-three-svc';
 import { Mesh } from 'three';
@@ -20,10 +20,9 @@ import { HostListener } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class MapThreeComponent implements OnInit, AfterViewInit {
-
-  @Input('mapOlSvc') mapOlSvc!: MapOlService;
-  @Input('modelFilePath') modelFilePath = 'https://solarsystem.nasa.gov/system/resources/gltf_files/2358_Phobos_1_1000.glb'; // '@dlr-eoc/shared-assets/image/Phobos_1_1000.glb';
-  @Input('modelName') modelName = 'phobos';
+  readonly mapOlSvc = input.required<MapOlService>();
+  readonly modelFilePath = input('https://solarsystem.nasa.gov/system/resources/gltf_files/2358_Phobos_1_1000.glb'); // '@dlr-eoc/shared-assets/image/Phobos_1_1000.glb';
+  readonly modelName = input('phobos');
   @ViewChild('threeCanvas') private threeCanvas!: ElementRef;
 
   private mapThreeSvc = inject(MapThreeService);
@@ -35,17 +34,17 @@ export class MapThreeComponent implements OnInit, AfterViewInit {
 
     const objectGltfPromise = new Promise<Mesh>((resolve) => {
       const gltfLoader = new GLTFLoader();
-      gltfLoader.load(this.modelFilePath, (gltf: GLTF) => {
-        const mesh = gltf.scene.getObjectByName(this.modelName) as Mesh;
+      gltfLoader.load(this.modelFilePath(), (gltf: GLTF) => {
+        const mesh = gltf.scene.getObjectByName(this.modelName()) as Mesh;
         if (!mesh) {
-          throw new Error(`No object named ${this.modelName} in glb!`);
+          throw new Error(`No object named ${this.modelName()} in glb!`);
         }
         resolve(mesh);
       });
     });
 
     objectGltfPromise.then((mesh: Mesh) => {
-      this.mapThreeSvc.initScene(this.threeCanvas.nativeElement, mesh, this.mapOlSvc.map);
+      this.mapThreeSvc.initScene(this.threeCanvas.nativeElement, mesh, this.mapOlSvc().map);
     });
   }
 

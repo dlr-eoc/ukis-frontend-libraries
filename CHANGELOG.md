@@ -28,6 +28,9 @@
  - Inputs `layersSvc` and `mapState` (`mapStateSvc`) are now signal inputs (`input()`).
  - Selector change to 'ngx-ukis-map-maplibre'
 
+* **@dlr-eoc/map-three**
+ - Inputs `mapOlSvc`, `modelFilePath` and `modelName` are now signal inputs (`input()`).
+
 * **@dlr-eoc/ngx-ukis-ui-clarity**
  - Selector change ngx-ukis-*
  - Use of `signal` instead of rxjs `Subject` for `ProgressService` and `AlertService`.

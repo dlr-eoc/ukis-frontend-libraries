@@ -16,7 +16,7 @@ describe('MapThree', () => {
     mapOlSvc = TestBed.inject(MapOlService);
     component = fixture.componentInstance;
 
-    component.mapOlSvc = mapOlSvc;
+    fixture.componentRef.setInput('mapOlSvc', mapOlSvc);
     await fixture.whenStable();
   });
 
