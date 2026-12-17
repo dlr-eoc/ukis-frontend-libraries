@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, input } from '@angular/core';
 import { MapOlService } from '@dlr-eoc/map-ol';
 import { transform as olTransform, get as olGetProjection, Projection as olProjection } from 'ol/proj';
 import { distinctUntilChanged, Subscription } from 'rxjs';
@@ -8,6 +8,8 @@ import { FormsModule } from '@angular/forms';
 import { MapStateService, TepsgCode } from '@dlr-eoc/services-map-state';
 import MapBrowserEvent from 'ol/MapBrowserEvent';
 import MapEvent from 'ol/MapEvent';
+import { EventsKey } from 'ol/events';
+import { unByKey } from 'ol/Observable';
 
 interface ISelectProjection {
   title: string;
@@ -22,14 +24,15 @@ interface ISelectProjection {
   imports: [ClrSelectModule, ClrCommonFormsModule, FormsModule, ClrNumberInputModule]
 })
 export class MousePositionComponent implements OnInit, OnDestroy {
-  @Input('mapSvc') mapSvc!: MapOlService;
-  @Input('mapState') mapState!: MapStateService;
+  readonly mapSvc = input.required<MapOlService>();
+  readonly mapState = input.required<MapStateService>();
   public mapCoordinates: [number, number] | number[] = [0, 0];
   public zoom = 0;
   public projections!: ISelectProjection[];
   mapProjection!: olProjection;
   public selectedProjection!: string;
   public precision = 2;
+  private olListenerKeys: EventsKey[] = [];
   x = 'Lon';
   y = 'Lat';
   mapSub!: Subscription;
@@ -37,19 +40,20 @@ export class MousePositionComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.mapSub = this.mapState.getProjection().pipe(distinctUntilChanged()).subscribe(item => {
-      if (item.epsg) {
-        this.mapProjection = olGetProjection(item.epsg) as olProjection;
-        this.setProjection(item.epsg);
-      }
-    });
+    this.mapSub = this.mapState().getProjection().pipe(distinctUntilChanged()).subscribe((item) => {
+        if (item.epsg) {
+          this.mapProjection = olGetProjection(item.epsg) as olProjection;
+          this.setProjection(item.epsg);
+        }
+      });
 
-    this.mapProjection = this.mapSvc.getProjection();
+    this.mapProjection = this.mapSvc().getProjection();
     this.setProjection(this.mapProjection.getCode() as TepsgCode);
 
-    // TODO: remove listeneres on destry
-    const onMove = this.mapSvc.map.on('pointermove', this.mapMoveSubscription);
-    const onMoveEnd = this.mapSvc.map.on('moveend', this.mapOnMoveend);
+    this.olListenerKeys.push(
+      this.mapSvc().map.on('pointermove', this.mapMoveSubscription),
+      this.mapSvc().map.on('moveend', this.mapOnMoveend)
+    );
   }
 
   /**
@@ -70,8 +74,8 @@ export class MousePositionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.mapSvc.map.un('pointermove', this.mapMoveSubscription);
-    this.mapSvc.map.un('moveend', this.mapOnMoveend);
+    unByKey(this.olListenerKeys);
+    this.olListenerKeys = [];
     this.mapSub.unsubscribe();
   }
 

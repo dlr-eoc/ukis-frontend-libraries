@@ -37,16 +37,17 @@ describe('LayerentryGroupComponent', () => {
       expanded: true
     });
 
-    component.group = new LayerGroup({
+    const group = new LayerGroup({
       filtertype: 'Overlays',
       id: 'Overlays_group',
       name: 'Overlays',
       layers: [layer]
 
     });
-    component.layersSvc = layersSvc;
-    component.mapState = mapStateSvc;
-    component.layerGroups = [component.group];
+    fixture.componentRef.setInput('group', group);
+    fixture.componentRef.setInput('layersSvc', layersSvc);
+    fixture.componentRef.setInput('mapState', mapStateSvc);
+    fixture.componentRef.setInput('layerGroups', [group]);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -56,15 +57,15 @@ describe('LayerentryGroupComponent', () => {
   });
 
   it('should have input layersSvc', () => {
-    expect(component.layersSvc instanceof LayersService).toBeTruthy();
+    expect(component.layersSvc() instanceof LayersService).toBeTruthy();
   });
 
   it('should have input mapState', () => {
-    expect(component.mapState instanceof MapStateService).toBeTruthy();
+    expect(component.mapState() instanceof MapStateService).toBeTruthy();
   });
 
   it('should have input group', () => {
-    expect(component.group instanceof LayerGroup).toBeTruthy();
+    expect(component.group() instanceof LayerGroup).toBeTruthy();
   });
 
   it('should get openAllLayersProperties from the expanded Layers', () => {

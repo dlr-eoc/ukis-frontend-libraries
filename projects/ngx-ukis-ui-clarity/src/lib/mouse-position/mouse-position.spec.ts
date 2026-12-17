@@ -28,8 +28,8 @@ describe('MousePositionComponent', () => {
     component = fixture.componentInstance;
     mapStateSvc = TestBed.inject(MapStateService);
     mapOlSvc = TestBed.inject(MapOlService);
-    component.mapState = mapStateSvc;
-    component.mapSvc = mapOlSvc;
+    fixture.componentRef.setInput('mapState', mapStateSvc);
+    fixture.componentRef.setInput('mapSvc', mapOlSvc);
     fixture.detectChanges();
     
     await fixture.whenStable();

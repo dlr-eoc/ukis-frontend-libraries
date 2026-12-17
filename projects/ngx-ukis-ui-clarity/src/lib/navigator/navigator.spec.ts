@@ -22,7 +22,7 @@ describe('MapNavigatorComponent', () => {
     fixture = TestBed.createComponent(MapNavigatorComponent);
     component = fixture.componentInstance;
     // inject Service
-    component.mapStateSvc = new MapStateService();
+    fixture.componentRef.setInput('mapStateSvc', new MapStateService());
     // mock get state from Service
     component.mapstate = new MapState(7, {
       lat: 0,

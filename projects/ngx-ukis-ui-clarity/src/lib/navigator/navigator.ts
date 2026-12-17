@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { MapStateService, MapState } from '@dlr-eoc/services-map-state';
 import { Subscription } from 'rxjs';
@@ -13,7 +13,7 @@ import { ClrCommonFormsModule, ClrNumberInputModule } from '@clr/angular';
   imports: [FormsModule, ClrCommonFormsModule, ClrNumberInputModule]
 })
 export class MapNavigatorComponent implements OnInit, OnDestroy {
-  @Input('mapStateSvc') mapStateSvc!: MapStateService;
+  readonly mapStateSvc = input.required<MapStateService>();
   mapstate!: MapState;
   subscription!: Subscription;
   public inputStep = 0.01;
@@ -21,7 +21,7 @@ export class MapNavigatorComponent implements OnInit, OnDestroy {
   constructor() { }
 
   ngOnInit() {
-    this.subscription = this.mapStateSvc.getMapState().subscribe(mapstate => { this.mapstate = mapstate; });
+    this.subscription = this.mapStateSvc().getMapState().subscribe((mapstate) => { this.mapstate = mapstate; });
   }
 
   ngOnDestroy() {
@@ -40,7 +40,7 @@ export class MapNavigatorComponent implements OnInit, OnDestroy {
    setNewState(newstate: MapState) {
     if (this) {
       newstate.options.notifier = 'user';
-      this.mapStateSvc.setMapState(newstate);
+      this.mapStateSvc().setMapState(newstate);
     }
   }
 

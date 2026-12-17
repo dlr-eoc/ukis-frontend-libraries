@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostBinding, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component, OnInit, ChangeDetectionStrategy, input, output, effect, untracked
+} from '@angular/core';
 import { IDynamicComponent, DynamicComponent } from '@dlr-eoc/ngx-ukis-utilities';
 
 // imports only for typings...
@@ -11,6 +13,10 @@ import { ClarityIcons, angleIcon, arrowIcon, circleIcon, dotCircleIcon, eyeIcon,
 import { NgClass, NgStyle } from '@angular/common';
 import { ClrIcon, ClrCommonFormsModule, ClrRangeModule, ClrSelectModule } from '@clr/angular';
 import { FormsModule } from '@angular/forms';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs/internal/operators/switchMap';
+import { map } from 'rxjs/internal/operators/map';
+import { of } from 'rxjs/internal/observable/of';
 ClarityIcons.addIcons(...[angleIcon, arrowIcon, circleIcon, dotCircleIcon, eyeIcon, eyeHideIcon, cogIcon, imageIcon, infoStandardIcon, zoomInIcon, trashIcon]);
 
 enum EactiveTabs {
@@ -20,57 +26,36 @@ enum EactiveTabs {
 }
 type TactiveTabs = keyof typeof EactiveTabs;
 
-// Omit<Layer, 'legendImg' | 'action' | 'description'> & { legendImg: IDynamicComponent, action: IDynamicComponent, description: IDynamicComponent }
 type DynamicComponentLayer = Layer & {
   legendImg?: IDynamicComponent;
   action?: IDynamicComponent;
   description?: IDynamicComponent;
 }
 
-
 @Component({
   selector: 'ngx-ukis-layerentry',
   styleUrl: './layerentry.scss',
   templateUrl: './layerentry.html',
   changeDetection: ChangeDetectionStrategy.Eager,
+  host: {
+    '[class.layer-visible]': 'layer().visible',
+    '[class]': 'layer().cssClass',
+  },
   imports: [NgClass, ClrIcon, NgStyle, ClrCommonFormsModule, ClrRangeModule, FormsModule, ClrSelectModule, DynamicComponent]
 })
 export class LayerentryComponent implements OnInit {
-  @HostBinding('class.layer-visible') get visible() { return this.layer.visible; }
-  @HostBinding('class') get cssClass() { return this.layer.cssClass; }
+  readonly layersSvc = input.required<LayersService>();
+  readonly layer = input.required<Layer>();
+  readonly mapState = input<MapStateService>();
 
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapState') mapState?: MapStateService;
-  @Input('layer') layer!: Layer;
+  readonly group = input<LayerGroup>();
+  readonly layerGroups = input<Array<Layer | LayerGroup>>();
+  /** one-way input, written through to `layer.expanded` (replaces the old setter) */
+  readonly expanded = input<boolean>();
+  readonly expandable = input(true);
+  readonly sorting = input<boolean | undefined>(true);
 
-  @Input('group') group?: LayerGroup;
-  @Input('layerGroups') layerGroups?: Array<Layer | LayerGroup>;;
-  @Input('expanded') set expanded(value: boolean) {
-    if (this.layer) {
-      this.layer.expanded = value;
-    }
-  }
-  get expanded() {
-    if (this.layer) {
-      const layerExpanded = this.layer.expanded;
-      // can change after projection was set for nativeBbox
-      this.checkCanZoomToLayer();
-      if (typeof layerExpanded === 'boolean') {
-        return layerExpanded;
-      } else {
-        return layerExpanded.expanded || false;
-      }
-    } else {
-      return false;
-    }
-  }
-  @Input('expandable') expandable = true;
-  @Input('sorting') sorting?: boolean = true;
-
-
-  @Output() update = new EventEmitter<{ layer: Layer }>();
-
-  public canZoomToLayer = false;
+  readonly update = output<{ layer: Layer }>();
 
   public activeTabs = {
     settings: false,
@@ -87,12 +72,40 @@ export class LayerentryComponent implements OnInit {
   } = { legendImg: null, action: null, description: null };
 
   constructor() {
+    // runs only when the `expanded` input changes.
+    // The layer is read untracked so swapping the layer doesn't re-apply the value.
+    effect(() => {
+      this.expanded();
+      untracked(() => this.applyExpandedInput());
+    });
+  }
 
+  private applyExpandedInput() {
+    const value = this.expanded();
+    if (value !== undefined) {
+      this.layer().expanded = value;
+    }
+  }
+
+  readonly #epsg = toSignal(
+    toObservable(this.mapState).pipe(
+      switchMap(state => state ? state.getMapState().pipe(map(s => s.proj?.epsg)) : of(undefined))
+    )
+  );
+
+  /**
+   * Replaces the old `expanded` getter. Reads `layer.expanded` live on every call.
+   */
+  isExpanded(): boolean {
+    const layerExpanded = this.layer().expanded;
+    if (typeof layerExpanded === 'boolean') {
+      return layerExpanded;
+    } else {
+      return layerExpanded?.expanded || false;
+    }
   }
 
   /**
-   * obj: {any| IDynamicComponent}
-   *
    * Check if the compProp on the layer is a dynamic Component, if yes pass it to `<ukis-dynamic-component>` so the component from the layer can be inserted here.
    */
   checkIsComponentItem(layer: Layer, compProp: keyof Pick<Layer, 'legendImg' | 'action' | 'description'>): layer is DynamicComponentLayer {
@@ -156,70 +169,68 @@ export class LayerentryComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (!this.layersSvc) {
-      console.error('you need to provide a layersService!');
-    }
+    // effects run after ngOnInit, so apply the input here to keep the old ordering
+    this.applyExpandedInput();
 
-    if (typeof this.layer?.expanded === 'object') {
-      if (Object.keys(EactiveTabs).includes(this.layer.expanded.tab)) {
-        this.switchTab(this.layer.expanded.tab as TactiveTabs);
+    const layer = this.layer();
+    if (typeof layer.expanded === 'object') {
+      if (Object.keys(EactiveTabs).includes(layer.expanded.tab)) {
+        this.switchTab(layer.expanded.tab as TactiveTabs);
         /** let the user reset the default open tab */
-        if (this.layer.expanded.expanded === false) {
-          const tabKey = this.layer.expanded.tab as TactiveTabs
+        if (layer.expanded.expanded === false) {
+          const tabKey = layer.expanded.tab as TactiveTabs;
           this.activeTabs[tabKey] = false;
         }
       } else {
         this.setDefaultActiveTabs();
       }
-
     } else {
       this.setDefaultActiveTabs();
     }
 
-    this.checkCanZoomToLayer()
-
-    if (this.layer.filtertype === 'Baselayers' && !this.layer.legendImg && !this.layer.description && !this.layer.action && !this.layer.actions && !this.layer.styles) {
+    if (layer.filtertype === 'Baselayers' && !layer.legendImg && !layer.description && !layer.action && !layer.actions && !layer.styles) {
       this.hasTabsbody = false;
     }
   }
 
   private setDefaultActiveTabs() {
-    if (!this.layer.legendImg) {
+    const layer = this.layer();
+    if (!layer.legendImg) {
       this.switchTab('description');
     }
 
-    if (!this.layer.legendImg && !this.layer.description) {
+    if (!layer.legendImg && !layer.description) {
       this.switchTab('settings');
     }
   }
 
-  checkCanZoomToLayer() {
-    if ((this.layer.bbox && this.layer.bbox.length >= 4) || (this.layer.nativeBbox && this.mapState?.getMapState().value.proj.epsg === this.layer.nativeBbox.epsg && this.layer.nativeBbox.bbox.length >= 4)) {
-      this.canZoomToLayer = true;
-    } else {
-      this.canZoomToLayer = false;
-    }
+  /** was a field updated as a side effect of the getter, now computed live (the projection can change) */
+  canZoomToLayer() {
+    const layer = this.layer();
+    const epsg = this.#epsg();
+    return !!((layer.bbox && layer.bbox.length >= 4) || (layer.nativeBbox && epsg === layer.nativeBbox.epsg && layer.nativeBbox.bbox.length >= 4));
   }
 
   /**
    * show or hide the layer
    */
   setLayerVisibility(selectedLayer: Layer, group?: LayerGroup) {
+    const layersSvc = this.layersSvc();
     if (!group) {
       if (selectedLayer.filtertype === 'Baselayers') {
         selectedLayer.visible = !selectedLayer.visible;
-        const filterdlayers = this.layerGroups?.filter((l) => l.filtertype === 'Baselayers');
+        const filterdlayers = this.layerGroups()?.filter((l) => l.filtertype === 'Baselayers');
         if (filterdlayers) {
           for (const layer of filterdlayers) {
             if (layer instanceof Layer && layer.id !== selectedLayer.id) {
               layer.visible = !selectedLayer.visible;
-              this.layersSvc.updateLayer(layer, layer.filtertype || 'Baselayers');
+              layersSvc.updateLayer(layer, layer.filtertype || 'Baselayers');
             }
           }
         }
       } else {
         selectedLayer.visible = !selectedLayer.visible;
-        this.layersSvc.updateLayer(selectedLayer, selectedLayer.filtertype || 'Layers'); // TODO check for baselayers!!!!!!
+        layersSvc.updateLayer(selectedLayer, selectedLayer.filtertype || 'Layers'); // TODO check for baselayers!!!!!!
       }
     } else {
       if (group.layers.length > 0) {
@@ -228,9 +239,7 @@ export class LayerentryComponent implements OnInit {
           for (const layer of group.layers) {
             layer.visible = layer === selectedLayer;
           }
-          this.update.emit({
-            layer: this.layer
-          });
+          this.update.emit({ layer: this.layer() });
           /** "checkbox" for all other layers */
         } else {
           const tempGroupVisible = group.visible;
@@ -239,28 +248,21 @@ export class LayerentryComponent implements OnInit {
 
           /** check if group visibility has changed */
           if (tempGroupVisible !== group.visible) {
-            this.update.emit({
-              layer: this.layer
-            });
+            this.update.emit({ layer: this.layer() });
           } else {
             /** If the visibility of the group don't changes update only the layer  */
-            this.layersSvc.updateLayer(selectedLayer, selectedLayer.filtertype || 'Layers');
+            layersSvc.updateLayer(selectedLayer, selectedLayer.filtertype || 'Layers');
           }
         }
       }
     }
   }
-  /**
-   * setLayerIndex
-   */
+
   setLayerIndex(layer: Layer, dir: 'up' | 'down', group?: LayerGroup) {
-    // console.log('is First', this.isFirst(layer));
-    // console.log('is Last', this.isLast(layer));
-    // console.log(layer, group);
     if (group) {
-      this.layersSvc.setLayerIndexInGroup(layer, dir, group);
+      this.layersSvc().setLayerIndexInGroup(layer, dir, group);
     } else {
-      this.layersSvc.setGroupLayerIndex(layer, dir);
+      this.layersSvc().setGroupLayerIndex(layer, dir);
     }
   }
 
@@ -268,51 +270,44 @@ export class LayerentryComponent implements OnInit {
    * remove the Layer if possible
    */
   removeLayer(selectedLayer: Layer, group?: LayerGroup) {
-    // console.log("delete ", group, selectedLayer)
     if (group) {
-      // console.log("delete layer from group")
-      this.layersSvc.removeLayerFromGroup(selectedLayer, group);
+      this.layersSvc().removeLayerFromGroup(selectedLayer, group);
     } else {
-      // console.log('delete single layer');
-      this.layersSvc.removeLayer(selectedLayer, selectedLayer.filtertype);
+      this.layersSvc().removeLayer(selectedLayer, selectedLayer.filtertype);
     }
   }
 
   zoomTo(layer: Layer) {
-    if (this.mapState) {
-      const state = this.mapState.getMapState().value;
+    const mapState = this.mapState();
+    if (mapState) {
+      const state = mapState.getMapState().value;
       if (layer.bbox && layer?.nativeBbox?.epsg !== state?.proj?.epsg) {
-        this.mapState.setExtent(layer.bbox);
+        mapState.setExtent(layer.bbox);
       } else if (layer.nativeBbox && layer.nativeBbox.epsg === state?.proj?.epsg) {
-        this.mapState.setNativeExtent(layer.nativeBbox.bbox);
+        mapState.setNativeExtent(layer.nativeBbox.bbox);
       }
     }
   }
 
   setLayerOpacity(layer: Layer) {
-    if (!this.group) {
-      this.layersSvc.updateLayer(layer, layer.filtertype || 'Layers'); // TODO check for baselayers!!!!!!
+    if (!this.group()) {
+      this.layersSvc().updateLayer(layer, layer.filtertype || 'Layers'); // TODO check for baselayers!!!!!!
     } else {
-      this.update.emit({
-        layer
-      });
+      this.update.emit({ layer });
     }
   }
 
   checkBaselayer(layer: Layer, group?: LayerGroup) {
-    if (layer.filtertype === 'Baselayers' || group && group.filtertype === 'Baselayers') {
-      return true;
-    } else {
-      return false;
-    }
+    return layer.filtertype === 'Baselayers' || !!group && group.filtertype === 'Baselayers';
   }
 
   /**
    * is expandable if layer has legend, description or opacity can be changed
    */
   is_expandable() {
-    if (this.group) {
-      return !this.layer.legendImg && this.group.filtertype === 'Baselayers';
+    const group = this.group();
+    if (group) {
+      return !this.layer().legendImg && group.filtertype === 'Baselayers';
     } else {
       return !this.hasTabsbody;
     }
@@ -320,7 +315,7 @@ export class LayerentryComponent implements OnInit {
 
   showProperties() {
     if (!this.is_expandable()) {
-      this.expanded = !this.expanded;
+      this.layer().expanded = !this.isExpanded();
     }
   }
 
@@ -340,10 +335,11 @@ export class LayerentryComponent implements OnInit {
   }
 
   isSelectedStyle(styleName: string): boolean {
-    if (this.layer instanceof WmsLayer) {
-      return this.layer.params.STYLES === styleName;
-    } else if (this.layer instanceof WmtsLayer) {
-      return this.layer.params.style === styleName;
+    const layer = this.layer();
+    if (layer instanceof WmsLayer) {
+      return layer.params.STYLES === styleName;
+    } else if (layer instanceof WmtsLayer) {
+      return layer.params.style === styleName;
     } else {
       // TODO: how to compare styles for vector layers and custom layers?
       return false;
@@ -352,7 +348,7 @@ export class LayerentryComponent implements OnInit {
 
   executeChangeStyle(evt: Event) {
     const newStyleName = (evt.target as HTMLInputElement).value;
-    const layer = this.layer as RasterLayer;
+    const layer = this.layer() as RasterLayer;
     if (layer.styles) {
       const newStyle = layer.styles.find(s => s.name === newStyleName);
       if (newStyle) {
@@ -362,30 +358,30 @@ export class LayerentryComponent implements OnInit {
         } else if (layer instanceof WmtsLayer) {
           layer.params.style = newStyle.name;
         }
-        this.layersSvc.updateLayer(layer, layer.filtertype);
+        this.layersSvc().updateLayer(layer, layer.filtertype);
       }
     }
   }
 
   isFirst(layer: Layer) {
-    if (this.group) {
-      return this.layersSvc.isGroupFirst(layer, this.group.layers);
+    const group = this.group();
+    if (group) {
+      return this.layersSvc().isGroupFirst(layer, group.layers);
     } else {
-      return this.layersSvc.isGroupFirst(layer, undefined, layer.filtertype);
+      return this.layersSvc().isGroupFirst(layer, undefined, layer.filtertype);
     }
   }
 
   isLast(layer: Layer) {
-    if (this.group) {
-      return this.layersSvc.isGroupLast(layer, this.group.layers);
+    const group = this.group();
+    if (group) {
+      return this.layersSvc().isGroupLast(layer, group.layers);
     } else {
-      return this.layersSvc.isGroupLast(layer, undefined, layer.filtertype);
+      return this.layersSvc().isGroupLast(layer, undefined, layer.filtertype);
     }
   }
 
   getExpandShape() {
-    // return this.openProperties ? 'down' : 'right';
-    return this.expanded ? { transform: 'rotate(180deg)' } : { transform: 'rotate(90deg)' };
+    return this.isExpanded() ? { transform: 'rotate(180deg)' } : { transform: 'rotate(90deg)' };
   }
-
 }

@@ -29,9 +29,9 @@ describe('ProjectionSwitchComponent', () => {
     component = fixture.componentInstance;
     mapSvc = TestBed.inject(MapOlService);
     mapStateSvc = TestBed.inject(MapStateService);
-    component.mapState = mapStateSvc;
-    component.mapSvc = mapSvc;
-    component.projList = projList;
+    fixture.componentRef.setInput('mapState', mapStateSvc);
+    fixture.componentRef.setInput('mapSvc', mapSvc);
+    fixture.componentRef.setInput('projectionList', projList);
     await fixture.whenStable();
   });
 

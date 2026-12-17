@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, HostBinding, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, input } from '@angular/core';
 
 
 // imports only for typings...
@@ -12,6 +12,10 @@ import { ClarityIcons, folderIcon, folderOpenIcon, arrowIcon, eyeIcon, eyeHideIc
 import { ClrIcon, ClrCommonFormsModule } from '@clr/angular';
 import { NgClass } from '@angular/common';
 import { LayerentryComponent } from '../layerentry/layerentry';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs/internal/operators/switchMap';
+import { of } from 'rxjs/internal/observable/of';
+import { map } from 'rxjs/internal/operators/map';
 ClarityIcons.addIcons(...[folderIcon, folderOpenIcon, arrowIcon, eyeIcon, eyeHideIcon, cogIcon, imageIcon, infoStandardIcon, detailsIcon, zoomInIcon, trashIcon]);
 
 
@@ -34,33 +38,34 @@ type DynamicComponentLayerGroup = LayerGroup & {
   styleUrl: './layerentry-group.scss',
   templateUrl: './layerentry-group.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ClrIcon, NgClass, ClrCommonFormsModule, CdkDropList, CdkDrag, LayerentryComponent, CdkDragHandle, ItemsFilterPipe, ReversePipe, DynamicComponent]
+  imports: [ClrIcon, NgClass, ClrCommonFormsModule, CdkDropList, CdkDrag, LayerentryComponent, CdkDragHandle, ItemsFilterPipe, ReversePipe, DynamicComponent],
+  host: {
+    '[class.group-visible]': 'group().visible',
+    '[class]': 'group().cssClass',
+  },
 })
 export class LayerentryGroupComponent implements OnInit {
-  @HostBinding('class.group-visible') get visible() { return this.group.visible; }
-  @HostBinding('class') get cssClass() { return this.group.cssClass; }
-
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapState') mapState?: MapStateService;
-  @Input('group') group!: LayerGroup;
-  @Input('layerGroups') layerGroups!: Array<Layer | LayerGroup>;
-  @Input('groupSort') groupSort?: boolean = true;
-  @Input('groupLayersSort') groupLayersSort?: boolean = true;
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapState = input<MapStateService | undefined>(undefined);
+  readonly group = input.required<LayerGroup>();
+  readonly layerGroups = input.required<Array<Layer | LayerGroup>>();
+  readonly groupSort = input<boolean | undefined>(true);
+  readonly groupLayersSort = input<boolean | undefined>(true);
 
   public set openAllLayersProperties(value: boolean) {
-    if (this.group && this.group.layers.length) {
-      this.group.layers.forEach(l => l.expanded = value);
+    const group = this.group();
+    if (group && group.layers.length) {
+      group.layers.forEach((l) => (l.expanded = value));
     }
   }
   public get openAllLayersProperties() {
-    if (this.group && this.group.layers.length) {
-      return this.group.layers.filter(l => l.expanded === true).length === this.group.layers.length;
+    const group = this.group();
+    if (group && group.layers.length) {
+      return group.layers.filter((l) => l.expanded === true).length === group.layers.length;
     } else {
       return false;
     }
   }
-  // public visible: boolean = true;
-  public canZoomToGroup = false;
 
   public activeTabs = {
     settings: false,
@@ -77,14 +82,13 @@ export class LayerentryGroupComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    this.checkCanZoomToGroup();
-
-    if (typeof this.group?.expanded === 'object') {
-      if (Object.keys(EactiveTabs).includes(this.group.expanded.tab)) {
-        this.switchTab(this.group.expanded.tab as TactiveTabs);
+    const group = this.group();
+    if (typeof group?.expanded === 'object') {
+      if (Object.keys(EactiveTabs).includes(group.expanded.tab)) {
+        this.switchTab(group.expanded.tab as TactiveTabs);
         /** let the user reset the default open tab */
-        if (this.group.expanded.expanded === false) {
-          const tabKey = this.group.expanded.tab as TactiveTabs
+        if (group.expanded.expanded === false) {
+          const tabKey = group.expanded.tab as TactiveTabs;
           this.activeTabs[tabKey] = false;
         }
       } else {
@@ -97,18 +101,23 @@ export class LayerentryGroupComponent implements OnInit {
 
   }
 
+  readonly #epsg = toSignal(
+    toObservable(this.mapState).pipe(
+      switchMap(state => state ? state.getMapState().pipe(map(s => s.proj?.epsg)) : of(undefined))
+    )
+  );
+
   private setDefaultActiveTabs() {
-    if (!this.group?.action) {
+    if (!this.group()?.action) {
       this.activeTabs.settings = false;
     }
   }
 
-  checkCanZoomToGroup() {
-    if ((this.group.bbox && this.group.bbox.length >= 4) || (this.group.nativeBbox && this.mapState?.getMapState().value.proj.epsg === this.group.nativeBbox.epsg && this.group.nativeBbox.bbox.length >= 4)) {
-      this.canZoomToGroup = true;
-    } else {
-      this.canZoomToGroup = false;
-    }
+
+  canZoomToGroup() {
+    const group = this.group();
+    const epsg = this.#epsg();
+    return !!((group.bbox && group.bbox.length >= 4) || (group.nativeBbox && epsg === group.nativeBbox.epsg && group.nativeBbox.bbox.length >= 4));
   }
 
   /**
@@ -188,26 +197,28 @@ export class LayerentryGroupComponent implements OnInit {
   }
 
   setLayerGroupIndex(group: LayerGroup, dir: number | 'up' | 'down') {
-    this.layersSvc.setGroupLayerIndex(group, dir);
+    this.layersSvc().setGroupLayerIndex(group, dir);
   }
 
   setGroupLayersVisibility() {
-    this.group.visible = !this.group.visible;
-    this.layersSvc.updateLayerGroup(this.group);
+    const group = this.group();
+    group.visible = !group.visible;
+    this.layersSvc().updateLayerGroup(group);
   }
 
   removeLayerGroup(group: LayerGroup) {
-    this.layersSvc.removeLayerGroup(group);
+    this.layersSvc().removeLayerGroup(group);
   }
 
 
   zoomTo(group: LayerGroup) {
-    if (this.mapState) {
-      const state = this.mapState.getMapState().value;
+    const mapState = this.mapState();
+    if (mapState) {
+      const state = mapState.getMapState().value;
       if (group.bbox && group?.nativeBbox?.epsg !== state?.proj?.epsg) {
-        this.mapState.setExtent(group.bbox);
+        mapState.setExtent(group.bbox);
       } else if (group.nativeBbox && group.nativeBbox.epsg === state?.proj?.epsg) {
-        this.mapState.setNativeExtent(group.nativeBbox.bbox)
+        mapState.setNativeExtent(group.nativeBbox.bbox);
       }
     }
   }
@@ -219,13 +230,12 @@ export class LayerentryGroupComponent implements OnInit {
     if (updateLayerIndex !== -1) {
       group.layers[updateLayerIndex] = layer;
     } */
-    this.layersSvc.updateLayerGroup(group);
+    this.layersSvc().updateLayerGroup(group);
   }
 
 
   showProperties() {
-    this.checkCanZoomToGroup();
-    this.group.expanded = !this.group.expanded;
+    this.group().expanded = !this.group().expanded;
   }
 
   switchTab(tabName: TactiveTabs, toggle = true) {
@@ -249,29 +259,30 @@ export class LayerentryGroupComponent implements OnInit {
     } else {
       this.openAllLayersProperties = true;
 
-      if (this.group.legendImg) {
+      const group = this.group();
+      if (group.legendImg) {
         this.switchTab('legend', false);
-      } else if (this.group.description) {
+      } else if (group.description) {
         this.switchTab('description', false);
-      } else if (this.group.action) {
+      } else if (group.action) {
         this.switchTab('settings', false);
       }
     }
   }
 
   isFirst(group: LayerGroup) {
-    return this.layersSvc.isGroupFirst(group, this.layerGroups, group.filtertype);
+    return this.layersSvc().isGroupFirst(group, this.layerGroups(), group.filtertype);
   }
 
   isLast(group: LayerGroup) {
-    return this.layersSvc.isGroupLast(group, this.layerGroups, group.filtertype);
+    return this.layersSvc().isGroupLast(group, this.layerGroups(), group.filtertype);
   }
 
 
   // CDKDRagAndDrop -------------------------------------------------------------
   // https://material.angular.io/cdk/drag-drop/api
   drop(event: CdkDragDrop<Layer[]>) {
-    const groupLayers = this.group.layers;
+    const groupLayers = this.group().layers;
     const groupLeng = groupLayers.length;
     const fiteredLayers = event.container.data; // filtered by [cdkDropListData]
     const groupFiteredLeng = fiteredLayers.length;
@@ -303,8 +314,9 @@ export class LayerentryGroupComponent implements OnInit {
       newIFinal = newIndex;
     }
 
-    moveItemInArray(this.group.layers, previousIFinal, newIFinal);
-    this.layersSvc.updateLayerGroup(this.group);
+    const group = this.group();
+    moveItemInArray(group.layers, previousIFinal, newIFinal);
+    this.layersSvc().updateLayerGroup(group);
   }
 }
 

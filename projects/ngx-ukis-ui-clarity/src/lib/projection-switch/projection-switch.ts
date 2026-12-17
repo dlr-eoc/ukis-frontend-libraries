@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, input } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MapOlService } from '@dlr-eoc/map-ol';
 
@@ -19,26 +19,27 @@ ClarityIcons.addIcons(...[eyeIcon, eyeHideIcon]);
   ]
 })
 export class ProjectionSwitchComponent implements OnInit {
-  @Input('mapSvc') mapSvc!: MapOlService;
-  @Input('mapState') mapState!: MapStateService;
-  @Input('projectionList') projList!: IProjDef[];
-  @Input('fitViewToNewExtent') fitViewToNewExtent? = false;
-  @Input('setViewExtent') setViewExtent? = true;
+  readonly mapSvc = input.required<MapOlService>();
+  readonly mapState = input.required<MapStateService>();
+  readonly projList = input.required<IProjDef[]>({ alias: 'projectionList' });
+  readonly fitViewToNewExtent = input<boolean | undefined>(false);
+  readonly setViewExtent = input<boolean | undefined>(true);
   subscription!: Subscription;
   selectedProj!: IProjDef;
   constructor() { }
 
   ngOnInit() {
-    if (this.projList[0]) {
-      this.setNewProjection(this.projList[0]);
+    const projList = this.projList();
+    if (projList[0]) {
+      this.setNewProjection(projList[0]);
     }
   }
 
   /** if you setProjection is used only with epsg code sting - register Projection have to be called first! */
   setNewProjection(projection: IProjDef) {
-    const currentEpsg = this.mapSvc.getProjection().getCode();
+    const currentEpsg = this.mapSvc().getProjection().getCode();
     if (currentEpsg !== projection.code) {
-      this.mapState.setProjection(projection, 'user', { fitToProjectionExtent: this.fitViewToNewExtent, viewSetExtent: this.setViewExtent });
+      this.mapState().setProjection(projection, 'user', { fitToProjectionExtent: this.fitViewToNewExtent(), viewSetExtent: this.setViewExtent() });
     }
     this.selectedProj = projection;
   }

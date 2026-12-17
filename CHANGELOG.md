@@ -34,6 +34,8 @@
 * **@dlr-eoc/ngx-ukis-ui-clarity**
  - Selector change ngx-ukis-*
  - Use of `signal` instead of rxjs `Subject` for `ProgressService` and `AlertService`.
+ - All component inputs are now signal inputs (`input()`): `ukis-title`, `ukis-short-title` and `ukis-version` on `<ngx-ukis-header>`; `layersSvc`, `mapStateSvc`, `layerfilter`, `layersSort` and `groupLayersSort` on `<ngx-ukis-layer-control>`; `layersSvc` and `mapStateSvc` on `<ngx-ukis-base-layer-control>`; `layersSvc`, `mapState`, `layer`, `group`, `layerGroups`, `expanded`, `expandable` and `sorting` on `<ngx-ukis-layerentry>`; `layersSvc`, `mapState`, `group`, `layerGroups`, `groupSort` and `groupLayersSort` on `<ngx-ukis-layerentry-group>`; `mapSvc` and `mapState` on `<ngx-ukis-mouse-position>`; `mapStateSvc` on `<ngx-ukis-map-navigator>`; `mapSvc`, `mapState`, `projectionList`, `fitViewToNewExtent` and `setViewExtent` on `<ngx-ukis-projection-switch>`.
+ - Output `update` on `<ngx-ukis-layerentry>` is now a signal output (`output()`).
 
 * **@dlr-eoc/services-ogc**
  - Use `WmtsClient` from `@dlr-eoc/utils-ogc` and parse with `ol` not `jsonix`. `WmtsClientService.getCapabilities` now returns an OpenLayers-parsed capabilities object (capitalized keys, e.g. `Contents.TileMatrixSet`) instead of the old `jsonix` lowercase shape (e.g. `contents.tileMatrixSet`), and the default `version` changed from `'1.1.0'` to `'1.0.0'`.

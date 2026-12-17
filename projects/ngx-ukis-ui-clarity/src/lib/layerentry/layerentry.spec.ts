@@ -36,11 +36,11 @@ describe('LayerentryComponent', () => {
       filtertype: 'Overlays',
       id: 'Overlays_group',
       name: 'Overlays',
-      layers: [component.layer]
+      layers: [component.layer()],
     });
     fixture.componentRef.setInput('group', group);
 
-    fixture.componentRef.setInput('layerGroups', [component.group]);
+    fixture.componentRef.setInput('layerGroups', [component.group()]);
     fixture.componentRef.setInput('layersSvc', layersSvc);
     fixture.componentRef.setInput('mapState', mapStateSvc);
     fixture.detectChanges();
@@ -53,44 +53,44 @@ describe('LayerentryComponent', () => {
 
   it('should have input layersSvc', () => {
     fixture.detectChanges();
-    expect(component.layersSvc instanceof LayersService).toBeTruthy();
+    expect(component.layersSvc() instanceof LayersService).toBeTruthy();
   });
 
   it('should have input mapState', () => {
     fixture.detectChanges();
-    expect(component.mapState instanceof MapStateService).toBeTruthy();
+    expect(component.mapState() instanceof MapStateService).toBeTruthy();
   });
 
   it('should have input layer', () => {
-    expect(component.layer instanceof Layer).toBeTruthy();
+    expect(component.layer() instanceof Layer).toBeTruthy();
   });
 
   it('should have input group', () => {
-    expect(component.group instanceof LayerGroup).toBeTruthy();
+    expect(component.group() instanceof LayerGroup).toBeTruthy();
   });
 
   it('should have input layerGroups', () => {
-    expect(component.layerGroups).toBeDefined();
-    expect(component.layerGroups![0] instanceof LayerGroup).toBeTruthy();
+    expect(component.layerGroups()).toBeDefined();
+    expect(component.layerGroups()![0] instanceof LayerGroup).toBeTruthy();
   });
 
   it('should have input expanded', () => {
     fixture.componentRef.setInput('expanded', true)
     fixture.detectChanges();
-    expect(component.expanded).toBe(true);
+    expect(component.expanded()).toBe(true);
   });
 
   it('should set Layer.expanded from the input expanded', () => {
     fixture.componentRef.setInput('expanded', true)
     fixture.detectChanges();
-    expect(component.expanded).toBe(true);
-    expect(component.layer.expanded).toBe(true);
+    expect(component.expanded()).toBe(true);
+    expect(component.layer().expanded).toBe(true);
   });
 
   it('should have input expandable', () => {
     fixture.componentRef.setInput('expandable', true)
     fixture.detectChanges();
-    expect(component.expandable).toBe(true);
+    expect(component.expandable()).toBe(true);
   });
 });
 

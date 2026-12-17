@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { LayersService } from '@dlr-eoc/services-layers';
 import { MapStateService } from '@dlr-eoc/services-map-state';
@@ -17,8 +17,8 @@ import { ReversePipe } from '@dlr-eoc/ngx-ukis-utilities';
   imports: [LayerentryGroupComponent, LayerentryComponent, ReversePipe]
 })
 export class BaseLayerControlComponent implements OnInit, OnDestroy {
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapStateSvc') mapStateSvc?: MapStateService;
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapStateSvc = input<MapStateService | undefined>(undefined);
 
   layerGroupsSubscription!: Subscription;
   layersSubscription!: Subscription;
@@ -30,10 +30,9 @@ export class BaseLayerControlComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.layerGroupsSubscription = this.layersSvc.getLayerGroups().subscribe(layergroups => {
+    this.layerGroupsSubscription = this.layersSvc().getLayerGroups().subscribe((layergroups) => {
       this.layergroups = layergroups.filter((group) => group.filtertype === 'Baselayers');
-      // console.log(this.layergroups)
-    });
+      });
   }
 
   isLayerGroup(group: Layer | LayerGroup) {

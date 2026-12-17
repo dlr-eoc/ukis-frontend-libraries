@@ -1,6 +1,6 @@
-@if (projList) {
+@if (projList()) {
   <div>
-    @for (proj of projList; track proj) {
+    @for (proj of projList(); track proj) {
       <div (click)="setNewProjection(proj)">
         <div class="layergroup">
           <div class="head">

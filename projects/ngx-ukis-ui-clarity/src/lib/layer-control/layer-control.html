@@ -1,20 +1,15 @@
-<div cdkDropList (cdkDropListDropped)="drop($event)" [cdkDropListDisabled]="!layersSort"
-  [cdkDropListData]="layergroups | itemsfilter: checkClassHide | reverse">
+<div cdkDropList (cdkDropListDropped)="drop($event)" [cdkDropListDisabled]="!layersSort()" [cdkDropListData]="layergroups | itemsfilter: checkClassHide | reverse">
   @for (group of layergroups | itemsfilter: checkClassHide | reverse; track group) {
-    <div class="list-item" cdkDragLockAxis="y" cdkDrag [cdkDragData]="{id:group.id}">
-      @if ( isLayerGroup(group) && group.filtertype===layerfilter) {
-        <ngx-ukis-layerentry-group [layersSvc]="layersSvc"
-          [mapState]="mapStateSvc" [group]="group" [layerGroups]="layergroups" [groupSort]="layersSort"
-          [groupLayersSort]="groupLayersSort">
+    <div class="list-item" cdkDragLockAxis="y" cdkDrag [cdkDragData]="{ id: group.id }">
+      @if (isLayerGroup(group) && group.filtertype === layerfilter()) {
+        <ngx-ukis-layerentry-group [layersSvc]="layersSvc()" [mapState]="mapStateSvc()" [group]="group" [layerGroups]="layergroups" [groupSort]="layersSort()" [groupLayersSort]="groupLayersSort()">
           <span class="move-item" cdkDragHandle>
             {{group.displayName || group.name}}
           </span>
         </ngx-ukis-layerentry-group>
       }
-      @if (!isLayerGroup(group) && group.filtertype === layerfilter) {
-        <ngx-ukis-layerentry [layerGroups]="layergroups"
-          [expanded]="false" [layersSvc]="layersSvc" [mapState]="mapStateSvc" [layer]="group"
-          [sorting]="layersSort">
+      @if (!isLayerGroup(group) && group.filtertype === layerfilter()) {
+        <ngx-ukis-layerentry [layerGroups]="layergroups" [expanded]="false" [layersSvc]="layersSvc()" [mapState]="mapStateSvc()" [layer]="group" [sorting]="layersSort()">
           <span class="move-item" cdkDragHandle>
             {{group.displayName || group.name}}
           </span>

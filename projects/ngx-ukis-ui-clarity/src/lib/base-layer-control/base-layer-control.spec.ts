@@ -6,7 +6,7 @@ import { Layer, LayersService } from '@dlr-eoc/services-layers';
 
 
 import { MapStateService } from '@dlr-eoc/services-map-state';
-import { Component, Input, Injectable, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Injectable, ChangeDetectionStrategy, input } from '@angular/core';
 import { of } from 'rxjs';
 import { RasterLayer } from '@dlr-eoc/services-layers';
 import { LayerGroup } from '@dlr-eoc/services-layers';
@@ -62,9 +62,9 @@ describe('BaseLayerControlComponent', () => {
     layersSvc = new MockLayersService(); // TestBed.inject(MockLayersService);
     mapStateSvc = TestBed.inject(MapStateService);
 
-    // as we use directive @Input and do not inject the service, we need to instantiate a service here.
-    component.layersSvc = layersSvc;
-    component.mapStateSvc = mapStateSvc;
+    // as we use a input and do not inject the service, we need to instantiate a service here.
+    fixture.componentRef.setInput('layersSvc', layersSvc);
+    fixture.componentRef.setInput('mapStateSvc', mapStateSvc);
 
     fixture.detectChanges();
     
@@ -76,11 +76,11 @@ describe('BaseLayerControlComponent', () => {
   });
 
   it('should have input layersSvc', () => {
-    expect(component.layersSvc instanceof LayersService).toBeTruthy();
+    expect(component.layersSvc() instanceof LayersService).toBeTruthy();
   });
 
   it('should have input mapStateSvc', () => {
-    expect(component.mapStateSvc instanceof MapStateService).toBeTruthy();
+    expect(component.mapStateSvc() instanceof MapStateService).toBeTruthy();
   });
 
   it('should have 1 children of ukis-layerentry-group', () => {
@@ -109,14 +109,14 @@ describe('BaseLayerControlComponent', () => {
   template: ''
 })
 class MockLayerentryComponent {
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapState') mapState?: MapStateService;
-  @Input('layer') layer!: Layer;
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapState = input<MapStateService | undefined>(undefined);
+  readonly layer = input.required<Layer>();
 
-  @Input('group') group?: LayerGroup;
-  @Input('layerGroups') layerGroups?: LayerGroup[];
-  @Input('expanded') openProperties = false;
-  @Input('expandable') expandable = true;
+  readonly group = input<LayerGroup | undefined>(undefined);
+  readonly layerGroups = input<LayerGroup[] | undefined>(undefined);
+  readonly openProperties = input(false, { alias: 'expanded' });
+  readonly expandable = input(true);
 }
 
 
@@ -130,10 +130,9 @@ class MockLayerentryComponent {
   template: ''
 })
 class MockLayerentryGroupComponent {
-
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapState') mapState?: MapStateService;
-  @Input('group') group!: LayerGroup;
-  @Input('layerGroups') layerGroups!: LayerGroup[];
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapState = input<MapStateService | undefined>(undefined);
+  readonly group = input.required<LayerGroup>();
+  readonly layerGroups = input.required<LayerGroup[]>();
 }
 

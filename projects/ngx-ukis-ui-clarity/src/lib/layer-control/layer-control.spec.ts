@@ -31,8 +31,8 @@ describe('LayerControlComponent', () => {
     layersSvc = TestBed.inject(LayersService);
     mapStateSvc = TestBed.inject(MapStateService);
 
-    component.layersSvc = layersSvc;
-    component.mapStateSvc = mapStateSvc;
+    fixture.componentRef.setInput('layersSvc', layersSvc);
+    fixture.componentRef.setInput('mapStateSvc', mapStateSvc);
     fixture.detectChanges();
     
     await fixture.whenStable();
@@ -43,17 +43,17 @@ describe('LayerControlComponent', () => {
   });
 
   it('should have input layersSvc', () => {
-    expect(component.layersSvc instanceof LayersService).toBeTruthy();
+    expect(component.layersSvc() instanceof LayersService).toBeTruthy();
   });
 
   it('should have input mapStateSvc', () => {
-    expect(component.mapStateSvc instanceof MapStateService).toBeTruthy();
+    expect(component.mapStateSvc() instanceof MapStateService).toBeTruthy();
   });
 
   it('should have input layerfilter', () => {
-    component.layerfilter = 'Layers';
+    fixture.componentRef.setInput('layerfilter', 'Layers');
     fixture.detectChanges();
-    expect(component.layerfilter).toBe('Layers');
+    expect(component.layerfilter()).toBe('Layers');
   });
 
 });

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { LayersService } from '@dlr-eoc/services-layers';
 import { MapStateService } from '@dlr-eoc/services-map-state';
@@ -19,11 +19,11 @@ import { ReversePipe, ItemsFilterPipe } from '@dlr-eoc/ngx-ukis-utilities';
   imports: [CdkDropList, CdkDrag, LayerentryGroupComponent, CdkDragHandle, LayerentryComponent, ItemsFilterPipe, ReversePipe]
 })
 export class LayerControlComponent implements OnInit, OnDestroy {
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapStateSvc') mapStateSvc?: MapStateService;
-  @Input('layerfilter') layerfilter: Layer['filtertype'] = 'Layers';
-  @Input('layersSort') layersSort?: boolean = true;
-  @Input('groupLayersSort') groupLayersSort?: boolean = true;
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapStateSvc = input<MapStateService | undefined>(undefined);
+  readonly layerfilter = input<Layer['filtertype']>('Layers');
+  readonly layersSort = input<boolean | undefined>(true);
+  readonly groupLayersSort = input<boolean | undefined>(true);
 
   layerGroupsSubscription!: Subscription;
   layersSubscription!: Subscription;
@@ -35,13 +35,13 @@ export class LayerControlComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.layerGroupsSubscription = this.layersSvc.getLayerGroups().subscribe(layergroups => {
-      this.layergroups = layergroups;
-      /**
-       * filter only in template so reordering of layers with set layergroups is working
-       */
-      // this.layergroups = layergroups.filter((group) => group.filtertype === this.layerfilter || group.filtertype === this.layerfilter);
-    });
+    this.layerGroupsSubscription = this.layersSvc().getLayerGroups().subscribe((layergroups) => {
+        this.layergroups = layergroups;
+        /**
+         * filter only in template so reordering of layers with set layergroups is working
+         */
+        // this.layergroups = layergroups.filter((group) => group.filtertype === this.layerfilter || group.filtertype === this.layerfilter);
+      });
   }
 
   isLayerGroup(group: Layer | LayerGroup) {
@@ -92,8 +92,8 @@ export class LayerControlComponent implements OnInit, OnDestroy {
       newIFinal = newIndex;
     }
 
-    this.layersSvc.arrayMove(this.layergroups, previousIFinal, newIFinal);
-    this.layersSvc.setLayerGroups(this.layergroups);
+    this.layersSvc().arrayMove(this.layergroups, previousIFinal, newIFinal);
+    this.layersSvc().setLayerGroups(this.layergroups);
   }
 
   checkBaselayer(layer: Layer, group?: LayerGroup) {
