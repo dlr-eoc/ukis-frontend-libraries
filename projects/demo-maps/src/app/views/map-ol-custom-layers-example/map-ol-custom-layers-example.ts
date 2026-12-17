@@ -30,6 +30,7 @@ import testPolys from '@dlr-eoc/shared-assets/geojson/test.polys.json';
 import { ExampleGroupAction } from '../../components/example-group-action/example-group-action';
 import { TablePopup } from '../../components/table-popup/table-popup';
 import { Popup2 } from '../../components/popup2/popup2';
+import { WGS84 } from '@dlr-eoc/services-map-state';
 
 
 import { ClarityIcons, ClrIcon, layersIcon, worldIcon, blockIcon, cogIcon, mapIcon } from '@clr/angular/icon';
@@ -131,7 +132,10 @@ export class MapOlCustomLayersExample {
       custom_layer: new olHeatmapLayer({
         source: new olVectorSource({
           features: this.mapSvc.geoJsonToFeatures(heatMapData),
-          format: new olGeoJSON(),
+          format: new olGeoJSON({
+            dataProjection: WGS84,
+            featureProjection: this.mapSvc.EPSG
+          })
         }) as never,
         radius: this.inputValue.value
       }),
@@ -207,7 +211,10 @@ export class MapOlCustomLayersExample {
       custom_layer: new olVectorImageLayer({
         source: new olVectorSource({
           features: this.mapSvc.geoJsonToFeatures(testData),
-          // format: new olGeoJSON(),
+          format: new olGeoJSON({
+            dataProjection: WGS84,
+            featureProjection: this.mapSvc.EPSG
+          })
         }),
         style: (feature, resolution) => {
           return new olStyle({
@@ -254,7 +261,10 @@ export class MapOlCustomLayersExample {
       custom_layer: new olVectorImageLayer({
         source: new olVectorSource({
           features: this.mapSvc.geoJsonToFeatures(testPolys),
-          // format: new olGeoJSON(),
+          format: new olGeoJSON({
+            dataProjection: WGS84,
+            featureProjection: this.mapSvc.EPSG
+          })
         }),
         style: (feature, resolution) => {
           return new olStyle({
@@ -544,7 +554,11 @@ export class MapOlCustomLayersExample {
       bbox: barBbox,
       custom_layer: new BarsLayer({
         source: new olVectorSource({
-          features: this.mapSvc.geoJsonToFeatures(munichPolys)
+          features: this.mapSvc.geoJsonToFeatures(munichPolys),
+          format: new olGeoJSON({
+            dataProjection: WGS84,
+            featureProjection: this.mapSvc.EPSG
+          })
         })
       }),
       filtertype: 'Layers',
@@ -558,7 +572,11 @@ export class MapOlCustomLayersExample {
     const crescentFeatures = this.mapSvc.geoJsonToFeatures(crescentPoints);
     const crescentBbox = this.mapSvc.getFeaturesExtent(crescentFeatures, true);
     const crescentSource = new olVectorSource({
-      features: this.mapSvc.geoJsonToFeatures(crescentPoints)
+      features: this.mapSvc.geoJsonToFeatures(crescentPoints),
+      format: new olGeoJSON({
+        dataProjection: WGS84,
+        featureProjection: this.mapSvc.EPSG
+      })
     });
     const clusteredCrescentSource = new olCluster({
       source: crescentSource,
