@@ -63,8 +63,8 @@ describe("MapMaplibreComponent", () => {
 
     fixture = TestBed.createComponent(MapMaplibreComponent);
     component = fixture.componentInstance;
-    component.layersSvc = new LayersService();
-    component.mapStateSvc = new MapStateService();
+    fixture.componentRef.setInput('layersSvc', new LayersService());
+    fixture.componentRef.setInput('mapState', new MapStateService());
     mapSvc = TestBed.inject(MapMaplibreService);
 
     // Use it to trigger lifecycle hooks and update the template. The first call typically runs ngOnInit() and renders the component.
@@ -93,13 +93,13 @@ describe("MapMaplibreComponent", () => {
 
   it("should set mapstate rotation", () => {
     //set rotation to 90°
-    component.mapStateSvc.setRotation(90);
+    component.mapStateSvc().setRotation(90);
     expect(getRotation(component.map)).toEqual(90);
   });
 
   it("should set mapstate view angle", () => {
     //set view angle to 45°
-    component.mapStateSvc.setViewAngle(45);
+    component.mapStateSvc().setViewAngle(45);
     expect(component.map.getPitch()).toEqual(45);
   });
 

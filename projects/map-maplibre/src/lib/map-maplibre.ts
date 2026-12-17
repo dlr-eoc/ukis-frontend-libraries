@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, NgZone, ViewEncapsulation, ChangeDetectionStrategy, inject, viewChild, afterEveryRender, effect, afterNextRender, DestroyRef } from '@angular/core';
+import { Component, ElementRef, NgZone, ViewEncapsulation, ChangeDetectionStrategy, inject, viewChild, afterEveryRender, effect, afterNextRender, DestroyRef, input } from '@angular/core';
 import { Map as glMap, MapLibreEvent, NavigationControl, ScaleControl, StyleSpecification, StyleLayer, GeoJSONSource, Evented, addSourceType } from 'maplibre-gl';
 import { setExtent, setCenter, setZoom, getExtent, getAllLayers, getUkisLayerIDs, removeLayerAndSource, changeOrderOfLayers, setRotation, setPitch, getRotation, getUkisLayerMetadata, UKIS_METADATA } from './maplibre.helpers';
 
@@ -38,8 +38,8 @@ const hasSourceType = {} as ISourceTypes;
   encapsulation: ViewEncapsulation.None
 })
 export class MapMaplibreComponent {
-  @Input('layersSvc') layersSvc!: LayersService;
-  @Input('mapState') mapStateSvc!: MapStateService;
+  readonly layersSvc = input.required<LayersService>();
+  readonly mapStateSvc = input.required<MapStateService>({ alias: 'mapState' });
 
   mapDivView = viewChild.required<ElementRef>('mapDiv');
   map!: glMap
@@ -58,11 +58,11 @@ export class MapMaplibreComponent {
 
     // old ngOnInit()
     const effectRef = effect(() => {
-      if (!this.layersSvc) {
+      if (!this.layersSvc()) {
         console.error(`provide a LayersService as Input to ukis-map-leaflet`);
       }
-      
-      if (!this.mapStateSvc) {
+
+      if (!this.mapStateSvc()) {
         console.error(`provide a MapStateService as Input to ukis-map-leaflet`);
       }
 
@@ -97,9 +97,9 @@ export class MapMaplibreComponent {
     });
 
     this.destroyRef.onDestroy(() => {
-      const lastMapState = this.mapStateSvc.getMapState().value;
+      const lastMapState = this.mapStateSvc().getMapState().value;
       lastMapState.options.notifier = 'user';
-      this.mapStateSvc.setMapState(lastMapState);
+      this.mapStateSvc().setMapState(lastMapState);
       /** clean up all events on destroy */
       this.subs.forEach(s => s.unsubscribe());
       if (this.map) {
@@ -141,11 +141,11 @@ export class MapMaplibreComponent {
     this.addCustomSources();
     this.setControls();
 
-    if (!this.layersSvc) {
+    if (!this.layersSvc()) {
       console.log('there is no layersSvc as defined!');
     }
 
-    if (!this.mapStateSvc) {
+    if (!this.mapStateSvc()) {
       console.log('there is no mapStateSvc as defined!');
     }
 
@@ -268,7 +268,7 @@ export class MapMaplibreComponent {
   }
 
   private mapOnMoveend = (evt: MapLibreEvent<MouseEvent | TouchEvent | WheelEvent | undefined>) => {
-    const oldMapState = this.mapStateSvc.getMapState().getValue();
+    const oldMapState = this.mapStateSvc().getMapState().getValue();
     const zoom = this.map.getZoom();
     const latLng = this.map.getCenter();
     const extent = getExtent(this.map, true);
@@ -288,7 +288,7 @@ export class MapMaplibreComponent {
 
     const newCenter = { lat: latLng.lat, lon: latLng.lng };
     const ms = new MapState(zoom, newCenter, { notifier: 'map' }, extent, nativeExtent, oldMapState.time, viewAngle, rotation, epsg);
-    this.mapStateSvc.setMapState(ms);
+    this.mapStateSvc().setMapState(ms);
   };
 
   private updateMapSize() {
@@ -321,7 +321,7 @@ export class MapMaplibreComponent {
     if (!this.initialMapState) {
       this.initialMapState = mapState;
     }
-    const lastAction = this.mapStateSvc.getLastAction().getValue();
+    const lastAction = this.mapStateSvc().getLastAction().getValue();
     if (mapState.options.notifier === 'user' && this.map) {
       if (lastAction === 'setExtent') {
         setExtent(this.map, mapState.extent, true);
@@ -350,8 +350,9 @@ export class MapMaplibreComponent {
   }
 
   private subscribeToMapState() {
-    if (this.mapStateSvc) {
-      const mapStateOn = this.mapStateSvc.getMapState().subscribe(item => this.setMapState(item));
+    const mapStateSvc = this.mapStateSvc();
+    if (mapStateSvc) {
+      const mapStateOn = mapStateSvc.getMapState().subscribe((item) => this.setMapState(item));
       this.subs.push(mapStateOn);
     }
   }
@@ -360,23 +361,24 @@ export class MapMaplibreComponent {
 
   private subscribeToLayers() {
     // add and remove layers
-    if (this.layersSvc) {
+    const layersSvc = this.layersSvc();
+    if (layersSvc) {
       /**
        * use delay https://blog.angular-university.io/angular-debugging/#analternativeusingrxjs
        * Expression has changed after it was checked
        * -> addBaseLayers changes visible in layers array
        * -> better try to create layers before the map is created, but add them when the map is created.
        */
-      const onBaselayers = this.mapCreated.asObservable().pipe(delay(0), (combineLatestWith(this.layersSvc.getBaseLayers())))
-        .subscribe(obs => this.addUpdateBaseLayers(obs[1].filter(l => this.mapSvc.layerIsSupported(l))));
+      const onBaselayers = this.mapCreated.asObservable().pipe(delay(0), combineLatestWith(layersSvc.getBaseLayers()))
+        .subscribe((obs) => this.addUpdateBaseLayers(obs[1].filter((l) => this.mapSvc.layerIsSupported(l))));
       this.subs.push(onBaselayers);
 
-      const onLayers = this.mapCreated.asObservable().pipe(delay(0), (combineLatestWith(this.layersSvc.getLayers())))
-        .subscribe(obs => this.addUpdateLayers(obs[1].filter(l => this.mapSvc.layerIsSupported(l)), 'layers'));
+      const onLayers = this.mapCreated.asObservable().pipe(delay(0), combineLatestWith(layersSvc.getLayers()))
+        .subscribe((obs) => this.addUpdateLayers(obs[1].filter((l) => this.mapSvc.layerIsSupported(l)), 'layers'));
       this.subs.push(onLayers);
 
-      const onOverlays = this.mapCreated.asObservable().pipe(delay(0), (combineLatestWith(this.layersSvc.getOverlays())))
-        .subscribe(obs => this.addUpdateLayers(obs[1].filter(l => this.mapSvc.layerIsSupported(l)), 'overlays'));
+      const onOverlays = this.mapCreated.asObservable().pipe(delay(0), combineLatestWith(layersSvc.getOverlays()))
+        .subscribe((obs) => this.addUpdateLayers(obs[1].filter((l) => this.mapSvc.layerIsSupported(l)), 'overlays'));
       this.subs.push(onOverlays);
     }
   }

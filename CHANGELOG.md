@@ -25,6 +25,7 @@
 
 * **@dlr-eoc/map-maplibre**
  - ViewChild `mapDivView` is now signal.
+ - Inputs `layersSvc` and `mapState` (`mapStateSvc`) are now signal inputs (`input()`).
  - Selector change to 'ngx-ukis-map-maplibre'
 
 * **@dlr-eoc/ngx-ukis-ui-clarity**
