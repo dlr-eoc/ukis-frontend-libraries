@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild, ViewEncapsulation, input } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, viewChild, ViewEncapsulation, input } from '@angular/core';
 import { IMapStateOptions, MapState, MapStateService } from '@dlr-eoc/services-map-state';
 import { Subscription, Subject } from 'rxjs';
 import { skip } from 'rxjs/operators';
@@ -41,8 +41,8 @@ declare type Tgroupfiltertype = TFiltertypesUncap | TFiltertypes;
 })
 export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  @ViewChild('cesiumMapDiv') mapDivView!: ElementRef;
-  @ViewChild('cesiumCreditDiv') creditDivView!: ElementRef;
+  readonly mapDivView = viewChild.required<ElementRef<HTMLDivElement>>('cesiumMapDiv');
+  readonly creditDivView = viewChild.required<ElementRef<HTMLDivElement>>('cesiumCreditDiv');
   readonly twoDlayersSvc = input<LayersService | undefined>(undefined);
   readonly threeDlayersSvc = input<LayersService | undefined>(undefined);
   readonly mapStateSvc = input.required<MapStateService>({ alias: 'mapState' });
@@ -111,13 +111,13 @@ export class MapCesiumComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   public initMap() {
-    if (this.mapDivView.nativeElement) {
+    if (this.mapDivView().nativeElement) {
       const timeInterval = this.timeInterval();
       if (timeInterval) {
         this.mapSvc.setTimeInterval(timeInterval);
       }
       this.mapSvc.setControls(this.controls());
-      const cesiumView = this.mapSvc.createMap(this.mapDivView.nativeElement);
+      const cesiumView = this.mapSvc.createMap(this.mapDivView().nativeElement);
       this.viewer = cesiumView.viewer;
       this.mapCreated.next(true);
     }

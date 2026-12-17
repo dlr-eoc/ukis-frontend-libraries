@@ -22,6 +22,7 @@
  - Selector change to 'ngx-ukis-map-ol'
 
 * **@dlr-eoc/map-cesium**
+ - ViewChild queries `mapDivView` and `creditDivView` are now signal queries.
  - Inputs `twoDlayersSvc`, `threeDlayersSvc`, `mapState` (`mapStateSvc`), `controls`, `timeInterval` and `startTime` are now signal inputs (`input()`).
  - Selector change to 'ngx-ukis-map-cesium'
 
@@ -31,6 +32,7 @@
  - Selector change to 'ngx-ukis-map-maplibre'
 
 * **@dlr-eoc/map-three**
+ - ViewChild query `threeCanvas` is now a signal query.
  - Inputs `mapOlSvc`, `modelFilePath` and `modelName` are now signal inputs (`input()`).
 
 * **@dlr-eoc/ngx-ukis-ui-clarity**

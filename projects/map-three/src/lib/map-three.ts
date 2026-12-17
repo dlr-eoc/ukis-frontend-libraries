@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
+import { Component, OnInit, viewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import { MapOlService } from '@dlr-eoc/map-ol';
 import { MapThreeService } from './map-three-svc';
 import { Mesh } from 'three';
@@ -23,7 +23,7 @@ export class MapThreeComponent implements OnInit, AfterViewInit {
   readonly mapOlSvc = input.required<MapOlService>();
   readonly modelFilePath = input('https://solarsystem.nasa.gov/system/resources/gltf_files/2358_Phobos_1_1000.glb'); // '@dlr-eoc/shared-assets/image/Phobos_1_1000.glb';
   readonly modelName = input('phobos');
-  @ViewChild('threeCanvas') private threeCanvas!: ElementRef;
+  private readonly threeCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('threeCanvas');
 
   private mapThreeSvc = inject(MapThreeService);
   constructor() { }
@@ -44,7 +44,7 @@ export class MapThreeComponent implements OnInit, AfterViewInit {
     });
 
     objectGltfPromise.then((mesh: Mesh) => {
-      this.mapThreeSvc.initScene(this.threeCanvas.nativeElement, mesh, this.mapOlSvc().map);
+      this.mapThreeSvc.initScene(this.threeCanvas().nativeElement, mesh, this.mapOlSvc().map);
     });
   }
 
