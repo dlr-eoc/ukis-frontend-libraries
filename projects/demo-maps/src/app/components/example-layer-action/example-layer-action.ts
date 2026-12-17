@@ -9,15 +9,15 @@ import { CustomLayer } from '@dlr-eoc/services-layers';
   templateUrl: './example-layer-action.html',
 })
 export class ExampleLayerAction {
+  // layer is merged here from checkIsComponentItem ngx-ukis-ui-clarity/src/lib/layerentry/layerentry.ts
   layer = input<CustomLayer>()
   layerChange = effect(() => {
     this.setRadius();
   });
 
-
-  // TODO: set value not working with 
+  // dynamic component uses valueChange for the output so use different name here!
   value = model<number>()
-  valueChange = effect(() => {
+  valueUpdate = effect(() => {
     this.setRadius()
   });
 

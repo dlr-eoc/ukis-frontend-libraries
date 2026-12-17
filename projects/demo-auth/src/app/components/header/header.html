@@ -1,5 +1,5 @@
 <clr-header class="header-1">
-  <div class="branding" [ngClass]="{'short-title':shortTitle}">
+  <div class="branding" [ngClass]="{ 'short-title': shortTitle() }">
     <a href="https://www.dlr.de" target="_blank" alt="link to dlr">
       <cds-icon shape="dlr-icon" solid="true" size="48" alt="dlr icon"></cds-icon>
     </a>
@@ -8,11 +8,11 @@
       <cds-icon shape="ukis-icon" solid="true" size="33" alt="ukis icon"></cds-icon>
     </a>
     <a class="nav-link" routerLink="/" routerLinkActive="active">
-      <span class="title" [title]="title">{{title}}</span>
-      <span class="title short" [title]="title">{{shortTitle}}</span>
+      <span class="title" [title]="title()">{{ title() }}</span>
+      <span class="title short" [title]="title()">{{ shortTitle() }}</span>
     </a>
-    @if (version) {
-      <span class="version">{{version}}</span>
+    @if (version()) {
+      <span class="version">{{ version() }}</span>
     }
   </div>
   <div class="header-nav" [clr-nav-level]="1">

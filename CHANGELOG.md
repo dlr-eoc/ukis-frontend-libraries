@@ -9,6 +9,8 @@
 
  - Use of `@Service()` instead of `@Injectable({providedIn:'root'})`.
 
+ - Migrate `@Input()` to `input()` signal inputs and `@Output()` to `output()` signal outputs in all UI components.
+
 * **@dlr-eoc/cookie-alert**
  - Removed not used `CookieAlertService`.
  - Inputs renamed `alert-text` to `text` and `privacy-link` to `link` and are now signals (`input()`). Property `alert` is now an Angular `signal<boolean>()`.

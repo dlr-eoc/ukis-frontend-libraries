@@ -1,6 +1,6 @@
 import { Component, effect, input } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ClrCheckboxModule, ClrCommonFormsModule, ClrInputModule } from '@clr/angular';
+import { ClrCheckboxModule, ClrCommonFormsModule, ClrInputModule, ClrRangeModule } from '@clr/angular';
 
 interface IinterpolationForm {
   power: FormControl<number>;
@@ -9,7 +9,7 @@ interface IinterpolationForm {
 }
 
 @Component({
-  imports: [FormsModule, ClrCommonFormsModule, ReactiveFormsModule, ClrInputModule, ClrCheckboxModule],
+  imports: [FormsModule, ClrCommonFormsModule, ClrRangeModule, ReactiveFormsModule, ClrInputModule, ClrCheckboxModule],
   selector: 'app-interpolation-settings',
   styleUrl: './interpolation-settings.scss',
   templateUrl: './interpolation-settings.html',

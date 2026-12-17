@@ -1,9 +1,9 @@
 <form clrForm [formGroup]="interpolationForm" clrLayout="vertical">
-    <clr-input-container>
+    <clr-range-container>
         <label>Power</label>
-        <input type="range" class="ukis-range-input" min="1" max="7" value="1" clrInput formControlName="power">
+        <input type="range" class="ukis-range-input" min="1" max="7" value="1" clrRange formControlName="power">
         <clr-control-helper>inverse distance weighting power</clr-control-helper>
-    </clr-input-container>
+    </clr-range-container>
 
     <clr-checkbox-container>
         <label>Smoothing</label>

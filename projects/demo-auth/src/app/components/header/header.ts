@@ -1,8 +1,8 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
-import { ClarityIcons, timesIcon } from '@clr/angular/icon';
+import { ClrIcon, ClarityIcons, timesIcon } from '@clr/angular/icon';
 import { ukisIcon, dlrIcon } from '../icons/ukis';
-import { ClrNavigationModule, ClrIcon, ClrStandaloneCdkTrapFocus } from '@clr/angular';
+import { ClrNavigationModule, ClrStandaloneCdkTrapFocus } from '@clr/angular';
 import { NgClass } from '@angular/common';
 ClarityIcons.addIcons(ukisIcon, dlrIcon, timesIcon);
 
@@ -14,7 +14,7 @@ ClarityIcons.addIcons(ukisIcon, dlrIcon, timesIcon);
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class HeaderComponent {
-  @Input('ukis-title') title: string = '';
-  @Input('ukis-short-title') shortTitle: string = '';
-  @Input('ukis-version') version: string = '';
+  readonly title = input<string>('', { alias: 'ukis-title' });
+  readonly shortTitle = input<string>('', { alias: 'ukis-short-title' });
+  readonly version = input<string>('', { alias: 'ukis-version' });
 }

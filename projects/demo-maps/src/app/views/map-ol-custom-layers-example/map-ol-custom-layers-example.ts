@@ -53,7 +53,7 @@ ClarityIcons.addIcons(layersIcon, worldIcon, blockIcon, cogIcon, mapIcon);
 export class MapOlCustomLayersExample {
   controls: IMapControls;
   test = [];
-  inputValue = { value: 15 };
+  inputValue = signal(15);
 
   public layersSvc = inject(LayersService);
   public mapStateSvc = inject(MapStateService);
@@ -101,9 +101,9 @@ export class MapOlCustomLayersExample {
 
   setInput() {
     const layer = this.layersSvc.getLayerById('heatmap_layer') as CustomLayer;
-    this.inputValue.value = 40;
+    this.inputValue.set(40);
     if (layer.action && layer.action.inputs) {
-      layer.action.inputs['value'] = this.inputValue.value;
+      layer.action.inputs['value'] = this.inputValue();
     }
 
   }
@@ -123,10 +123,13 @@ export class MapOlCustomLayersExample {
         event: 'click',
       },
       action: {
-        component: ExampleLayerAction, inputs: this.inputValue, outputs: {
-          valueChange: (value) => {
-            this.inputValue.value = value;
-          }
+        component: ExampleLayerAction,
+        inputs: { value: this.inputValue() },
+        /** an output handler can be a WritableSignal - set() is called with the emitted value
+         * If signal is used on the input like { value: this.inputValue } you can omit the output!
+         */
+        outputs: {
+          valueChange: this.inputValue,
         }
       },
       custom_layer: new olHeatmapLayer({
@@ -137,7 +140,7 @@ export class MapOlCustomLayersExample {
             featureProjection: this.mapSvc.EPSG
           })
         }) as never,
-        radius: this.inputValue.value
+        radius: this.inputValue()
       }),
       visible: false
     });
@@ -638,14 +641,14 @@ export class MapOlCustomLayersExample {
           storeInterpolatedPixelData: false
         }
       }),
-      /* action: {
+      action: {
         component: InterpolationSettings,
         inputs: {
           changeHandler: (power: number, smooth: boolean, labels: boolean) => {
             (interpolationLayer.custom_layer as InterpolationLayer).updateParas(power, smooth, labels);
           }
         }
-      }, */
+      },
       filtertype: 'Layers',
       opacity: 0.7,
       visible: false,
