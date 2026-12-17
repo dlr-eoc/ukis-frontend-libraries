@@ -16,7 +16,7 @@
     "ol": "^v10.9.0"
   },
   "devDependencies": {
-    "@angular/core": "^22.2.4",
+    "@angular/core": "^22.3.3",
     "@types/offscreencanvas": "^2019.7.0",
     "@vitest/browser-playwright": "^4.1.11",
     "playwright": "^1.62.1"

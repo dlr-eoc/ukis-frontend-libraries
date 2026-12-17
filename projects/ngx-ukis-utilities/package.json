@@ -18,8 +18,8 @@
   },
   "devDependencies": {},
   "peerDependencies": {
-    "@angular/common": "^22.2.4",
-    "@angular/core": "^22.2.4"
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3"
   },
   "sideEffects": false
 }

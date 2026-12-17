@@ -20,9 +20,9 @@
     "test:afterBuild": "npx vitest --config vitest.schematics.config.ts"
   },
   "dependencies": {
-    "@angular-devkit/core": "^22.2.6",
-    "@angular-devkit/schematics": "^22.2.6",
-    "@schematics/angular": "^22.2.6",
+    "@angular-devkit/core": "^22.3.2",
+    "@angular-devkit/schematics": "^22.3.2",
+    "@schematics/angular": "^22.3.2",
     "parse5-html-rewriting-stream": "^7.1.0",
     "tslib": "^2.6.3"
   },
@@ -32,14 +32,14 @@
     "vitest": "^4.0.8"
   },
   "peerDependencies": {
-    "@angular/common": "^22.2.4",
-    "@angular/core": "^22.2.4",
-    "@angular/forms": "^22.2.4",
-    "@angular/cdk": "^22.2.4",
-    "@angular/router": "^22.2.4",
-    "@clr/angular": "^18.5.0",
-    "@angular/animations": "^22.2.4",
-    "@clr/ui": "^18.5.0",
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/cdk": "^22.3.4",
+    "@angular/router": "^22.3.3",
+    "@clr/angular": "^18.5.1",
+    "@angular/animations": "^22.3.3",
+    "@clr/ui": "^18.5.1",
     "rxjs": "~7.8.2",
     "jsonc-parser": "^3.3.1",
     "ol": "^v10.9.0",

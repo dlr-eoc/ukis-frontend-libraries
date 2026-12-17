@@ -1,7 +1,7 @@
 # Getting started 
 
 - Check if [Git](https://git-scm.com/) is installed
-- Check if [Node.js](https://nodejs.org/) and npm are installed
+- Use a [Node.js](https://nodejs.org/) version supported by Angular CLI (`^22.22.3 || ^24.15.0 || >=26.0.0`) and npm `>=10.7.0`, as declared in the root `package.json`.
 - Clone the repo: `git clone https://github.com/dlr-eoc/frontend-libraries.git` 
 - Move into project: `cd frontend-libraries`
 - Install dependencies: [`npm install`](https://docs.npmjs.com/cli/commands/npm-install) or [`npm ci`](https://docs.npmjs.com/cli/commands/npm-ci). For all workspaces use `npm i --workspaces --include-workspace-root`.
@@ -10,13 +10,14 @@
 
 ## Update dependencies
 - reserve time in sprint or before a sprint to upgrade versions and then to test and fix broken dependencies.
-- check for new versions [`npm outdated -l`](https://docs.npmjs.com/cli/commands/npm-outdated) and [`ng update`](https://angular.io/cli/update)
-- update versions [`npm update <pkg>`](https://docs.npmjs.com/cli/commands/npm-update) and `ng update <pkg>`
-- make angular migrations manually if needed `ng update @angular/cli --from <version> --to <version> --migrate-only` and `ng update @angular/core --from <version> --to <version> --migrate-only`
-- an update of a `major` version in the dependencies should introduce a **BREAKING CHANGE!**
+- check for new versions with [`npm outdated -l`](https://docs.npmjs.com/cli/commands/npm-outdated) and review Angular's [update guide](https://angular.dev/cli/update).
+- update Angular with `ng update @angular/core @angular/cli` (and `@angular/cdk` when used), then run the migrations and tests recommended by the CLI.
+- update other dependencies with [`npm update <pkg>`](https://docs.npmjs.com/cli/commands/npm-update).
+- run Angular migrations separately when needed, for example `ng update @angular/cli --from <version> --to <version> --migrate-only` or `ng update @angular/core --from <version> --to <version> --migrate-only`.
+- major dependency updates may introduce breaking changes and should be documented as a **BREAKING CHANGE!**.
 
 **The versions of the dependencies which are listed in root package.json will be shared with all projects**
-**After you update something in root package.json (package version or dependencies) run the script `node scripts/library/index.js --set-source` to sync all versions with the projects and also run `npm i --workspaces --include-workspace-root` to regenerate `package-lock.json`.**
+**After you update something in root package.json (package version or dependencies) run `node scripts/library/index.js --set-source` to sync all versions with the projects and also run `npm install --workspaces --include-workspace-root` to regenerate `package-lock.json`.**
 
 This is used to sync "peerDependencies" across all workspaces but also to set the versions of other dependencies and the package version itself.
 
