@@ -1,10 +1,11 @@
-<div class="layer" [ngClass]="{ expanded: isExpanded() }">
+<div class="layer" [class.expanded]="isExpanded()">
   <div class="head">
     <!-- layer expand icon -->
     @if (hasTabsbody) {
       <span class="iconButton">
-        <clr-icon shape="angle" [ngStyle]="getExpandShape()" [ngClass]="{'disabled': is_expandable()}"
-          (click)="showProperties()" title="Details"></clr-icon>
+        <clr-icon shape="angle" [style]="getExpandShape()" [class.disabled]="is_expandable()" (click)="showProperties()"
+          title="Details">
+        </clr-icon>
       </span>
     }
 
@@ -21,10 +22,15 @@
     <!-- setLayerIndex // for reversed layergroups on @for up is down -->
     @if (!checkBaselayer(layer(), group()) && sorting()) {
       <span class="iconButton">
-        <clr-icon [hidden]="layerGroups() && layerGroups()!.length == 1" shape="arrow" [ngClass]="{ disabled: isLast(layer()) }" (click)="setLayerIndex(layer(), 'down', group())" title="up" direction="up"></clr-icon>
+        <clr-icon [hidden]="layerGroups() && layerGroups()!.length == 1" shape="arrow"
+          [class.disabled]="isLast(layer())" (click)="setLayerIndex(layer(), 'down', group())" title="up"
+          direction="up"></clr-icon>
       </span>
       <span class="iconButton">
-        <clr-icon [hidden]="layerGroups() && layerGroups()!.length == 1" shape="arrow" [ngClass]="{ disabled: isFirst(layer()) }" (click)="setLayerIndex(layer(), 'up', group())" title="down" direction="down"> </clr-icon>
+        <clr-icon [hidden]="layerGroups() && layerGroups()!.length == 1" shape="arrow"
+          [class.disabled]="isFirst(layer())" (click)="setLayerIndex(layer(), 'up', group())" title="down"
+          direction="down">
+        </clr-icon>
       </span>
     }
 
@@ -32,16 +38,20 @@
     <label>
       @if (checkBaselayer(layer(), group())) {
         <span class="iconButton">
-          <clr-icon [solid]="layer().visible" [shape]="layer().visible ? 'dot-circle' : 'circle'" title="{{ layer().visible ? 'Choose another layer' : 'Show layer' }}"> </clr-icon>
+          <clr-icon [solid]="layer().visible" [shape]="layer().visible ? 'dot-circle' : 'circle'"
+            title="{{ layer().visible ? 'Choose another layer' : 'Show layer' }}">
+          </clr-icon>
         </span>
       } @else {
         <span class="iconButton">
-          <clr-icon [solid]="layer().visible" [shape]="layer().visible ? 'eye' : 'eye-hide'" title="{{ layer().visible ? 'Hide layer' : 'Show layer' }}"> </clr-icon>
+          <clr-icon [solid]="layer().visible" [shape]="layer().visible ? 'eye' : 'eye-hide'"
+            title="{{ layer().visible ? 'Hide layer' : 'Show layer' }}">
+          </clr-icon>
         </span>
       }
-      <input class="hide" [type]="checkBaselayer(layer(), group()) ? 'radio' : 'checkbox'" [name]="'layer'" [checked]="layer().visible" (change)="setLayerVisibility(layer(), group())" />
+      <input class="hide" [type]="checkBaselayer(layer(), group()) ? 'radio' : 'checkbox'" [name]="'layer'"
+        [checked]="layer().visible" (change)="setLayerVisibility(layer(), group())" />
     </label>
-
   </div>
   @if (expandable() && isExpanded()) {
     <div class="body">
@@ -49,36 +59,34 @@
       <div class="tools">
         @if (!checkBaselayer(layer(), group()) || layer().action) {
           <span class="iconButton">
-            <clr-icon title="Layer settings" shape="cog" [ngClass]="{'active': activeTabs['settings']}"
+            <clr-icon title="Layer settings" shape="cog" [class.active]="activeTabs['settings']"
               (click)="switchTab('settings')"></clr-icon>
           </span>
         }
         @if (layer().legendImg) {
           <span class="iconButton">
-            <clr-icon title="Layer Legend" shape="image" [ngClass]="{'active': activeTabs['legend']}"
+            <clr-icon title="Layer Legend" shape="image" [class.active]="activeTabs['legend']"
               (click)="switchTab('legend')"></clr-icon>
           </span>
         }
         @if (layer().description) {
           <span class="iconButton">
-            <clr-icon title="Layer info" shape="info-standard" [ngClass]="{'active': activeTabs['description']}"
+            <clr-icon title="Layer info" shape="info-standard" [class.active]="activeTabs['description']"
               (click)="switchTab('description')"></clr-icon>
           </span>
-
         }
         <!-- The icons for actions have tobe passd with the layer e.g. in the file the layer is added -->
         @for (item of layer().actions; track item) {
           <span class="iconButton">
-            <clr-icon [shape]="item.icon" (click)="item.action(layer())" [title]="item.title"> </clr-icon>
+            <clr-icon [shape]="item.icon" (click)="item.action(layer())" [title]="item.title">
+            </clr-icon>
           </span>
-
         }
         <span class="flex-1"></span>
         @if (canZoomToLayer()) {
           <span class="iconButton">
             <clr-icon shape="zoom-in" title="Zoom to layer" (click)="zoomTo(layer())"> </clr-icon>
           </span>
-
         }
         @if (layer().removable) {
           <span class="iconButton">
@@ -95,7 +103,9 @@
                 <div class="form-group opacity-input">
                   <label>Opacity:
                     <clr-range-container>
-                      <input type="range" class="ukis-range-input opacity-input" name="points" [value]="layer().opacity" [min]="0.0" [max]="1.0" [step]="0.1" (change)="setLayerOpacity(layer())" clrRange [(ngModel)]="layer().opacity" />
+                      <input type="range" class="ukis-range-input opacity-input" name="points" [value]="layer().opacity"
+                        [min]="0.0" [max]="1.0" [step]="0.1" (change)="setLayerOpacity(layer())" clrRange
+                        [(ngModel)]="layer().opacity" />
                     </clr-range-container>
                   </label>
                   <span>{{ ' ' + layer().opacity }}</span>
@@ -106,14 +116,15 @@
                 <select clrSelect (change)="executeChangeStyle($event)">
                   @for (style of layer().styles; track style) {
                     <option [value]="style.name" [attr.selected]="isSelectedStyle(style.name) ? true : null">
-                      {{style.title}}
+                      {{ style.title }}
                     </option>
                   }
                 </select>
               }
               <!-- show layer action -->
               @if (checkIsComponentItem(layer(), 'action') && dynamicComponents.action) {
-                <ngx-ukis-dynamic-component [(dynamicComponent)]="dynamicComponents.action"> </ngx-ukis-dynamic-component>
+                <ngx-ukis-dynamic-component [(dynamicComponent)]="dynamicComponents.action">
+                </ngx-ukis-dynamic-component>
               }
             </div>
           }
@@ -121,9 +132,11 @@
           @if (activeTabs.legend && layer().legendImg) {
             <div class="legend">
               @if (checkIsComponentItem(layer(), 'legendImg') && dynamicComponents.legendImg) {
-                <ngx-ukis-dynamic-component [(dynamicComponent)]="dynamicComponents.legendImg"></ngx-ukis-dynamic-component>
+                <ngx-ukis-dynamic-component
+                  [(dynamicComponent)]="dynamicComponents.legendImg"></ngx-ukis-dynamic-component>
               } @else {
-                <a [href]="layer().legendImg" target="_blank" title="Show full Image"><img [src]="layer().legendImg" /></a>
+                <a [href]="layer().legendImg" target="_blank" title="Show full Image"><img
+                    [src]="layer().legendImg" /></a>
               }
             </div>
           }
@@ -131,7 +144,8 @@
           @if (activeTabs.description && layer().description) {
             <div class="description">
               @if (checkIsComponentItem(layer(), 'description') && dynamicComponents.description) {
-                <ngx-ukis-dynamic-component [(dynamicComponent)]="dynamicComponents.description"></ngx-ukis-dynamic-component>
+                <ngx-ukis-dynamic-component
+                  [(dynamicComponent)]="dynamicComponents.description"></ngx-ukis-dynamic-component>
               } @else {
                 <span [innerHTML]="layer().description"></span>
               }
@@ -141,5 +155,4 @@
       }
     </div>
   }
-
 </div>

@@ -1,10 +1,8 @@
 import { Component, model, computed } from '@angular/core';
 import { IProgress } from './global-progress-svc';
-import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'ngx-ukis-global-progress',
-  imports: [NgClass],
   styleUrl: './global-progress.scss',
   templateUrl: './global-progress.html',
 })

@@ -10,7 +10,6 @@ import {
 import { MapStateService } from '@dlr-eoc/services-map-state';
 
 import { ClarityIcons, angleIcon, arrowIcon, circleIcon, dotCircleIcon, eyeIcon, eyeHideIcon, cogIcon, imageIcon, infoStandardIcon, zoomInIcon, trashIcon } from '@clr/angular/icon';
-import { NgClass, NgStyle } from '@angular/common';
 import { ClrIcon, ClrCommonFormsModule, ClrRangeModule, ClrSelectModule } from '@clr/angular';
 import { FormsModule } from '@angular/forms';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -41,7 +40,7 @@ type DynamicComponentLayer = Layer & {
     '[class.layer-visible]': 'layer().visible',
     '[class]': 'layer().cssClass',
   },
-  imports: [NgClass, ClrIcon, NgStyle, ClrCommonFormsModule, ClrRangeModule, FormsModule, ClrSelectModule, DynamicComponent]
+  imports: [ClrIcon, ClrCommonFormsModule, ClrRangeModule, FormsModule, ClrSelectModule, DynamicComponent]
 })
 export class LayerentryComponent implements OnInit {
   readonly layersSvc = input.required<LayersService>();

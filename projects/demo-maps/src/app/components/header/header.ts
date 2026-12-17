@@ -3,11 +3,11 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { ClarityIcons, timesIcon } from '@clr/angular/icon';
 import { ukisIcon, dlrIcon } from '../icons/ukis';
 import { ClrNavigationModule, ClrIcon, ClrStandaloneCdkTrapFocus } from '@clr/angular';
-import { NgClass } from '@angular/common';
+
 ClarityIcons.addIcons(ukisIcon, dlrIcon, timesIcon);
 
 @Component({
-  imports: [ClrNavigationModule, NgClass, ClrIcon, ClrStandaloneCdkTrapFocus],
+  imports: [ClrNavigationModule, ClrIcon, ClrStandaloneCdkTrapFocus],
   selector: 'ngx-ukis-header',
   styleUrl: './header.scss',
   templateUrl: './header.html',

@@ -1,8 +1,9 @@
-<div class="alert-dismissible text-center cookiealert" [ngClass]="{'show':alert()}" role="alert">
+<div class="alert-dismissible text-center cookiealert" [class.show]="alert()" role="alert">
   <div class="cookiealert-container">
-    <span>{{text()}} </span><span><a [href]="link()" aria-label="Close">{{textPolicy()}}</a></span>
+    <span>{{ text() }} </span>
+    <span><a [href]="link()" aria-label="Close">{{ textPolicy() }}</a></span>
     <button type="button" class="btn btn-primary acceptcookies" aria-label="Close" (click)="remove()">
-      {{textBtn()}}
+      {{ textBtn() }}
     </button>
   </div>
 </div>

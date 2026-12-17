@@ -50,6 +50,12 @@
  - Use `WmtsClient` from `@dlr-eoc/utils-ogc` and parse with `ol` not `jsonix`. `WmtsClientService.getCapabilities` now returns an OpenLayers-parsed capabilities object (capitalized keys, e.g. `Contents.TileMatrixSet`) instead of the old `jsonix` lowercase shape (e.g. `contents.tileMatrixSet`), and the default `version` changed from `'1.1.0'` to `'1.0.0'`.
 
 ### Features
+* **@dlr-eoc/cookie-alert**
+ - Replace `NgClass` with native class bindings.
+
+* **@dlr-eoc/ngx-ukis-ui-clarity**
+ - Replace `NgClass` and `NgStyle` with native class and style bindings.
+
 * **@dlr-eoc/ngx-ukis-utilities**
  - `IDynamicComponent.inputs` supports signals: a signal (`WritableSignal` or `computed`) is unwrapped and tracked, so the input follows it. A `WritableSignal` is also written back when the component emits `<input>Change`. To pass a signal itself as the input value, wrap it, e.g. `{ source: { signal: mySignal } }`.
  - `IDynamicComponent.outputs` supports signals: a `WritableSignal` as handler is written with `set()` when the output emits. If it is registered as the handler of `<input>Change` and `inputs` has the matching entry, it is bound two-way, so changes of the signal are also pushed to the input.

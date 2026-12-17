@@ -1,5 +1,5 @@
 @if (alert()) {
-  <div class="alert alert-app-level" [ngClass]="'alert-'+alert()?.type" role="alert">
+  <div class="alert alert-app-level" [class]="'alert-' + alert()?.type" role="alert">
     <div class="alert-items">
       <div class="alert-item static">
         <div class="alert-icon-wrapper">
@@ -10,7 +10,7 @@
           <div class="alert-actions">
             @for (action of alert()?.actions; track action) {
               <button class="btn alert-action" aria-label="alert action"
-              (click)="action.callback()">{{action.title}}</button>
+                (click)="action.callback()">{{action.title}}</button>
             }
           </div>
         }
@@ -23,4 +23,3 @@
     }
   </div>
 }
-

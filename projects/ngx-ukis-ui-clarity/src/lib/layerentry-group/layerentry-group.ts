@@ -1,28 +1,69 @@
-import { Component, OnInit, ChangeDetectionStrategy, input } from '@angular/core';
-
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  OnInit,
+} from "@angular/core";
 
 // imports only for typings...
-import { LayerGroup, Layer } from '@dlr-eoc/services-layers';
-import { MapStateService } from '@dlr-eoc/services-map-state';
-import { LayersService } from '@dlr-eoc/services-layers';
-import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { IDynamicComponent, DynamicComponent, ReversePipe, ItemsFilterPipe } from '@dlr-eoc/ngx-ukis-utilities';
+import { Layer, LayerGroup } from "@dlr-eoc/services-layers";
+import { MapStateService } from "@dlr-eoc/services-map-state";
+import { LayersService } from "@dlr-eoc/services-layers";
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragHandle,
+  CdkDropList,
+  moveItemInArray,
+} from "@angular/cdk/drag-drop";
+import {
+  DynamicComponent,
+  IDynamicComponent,
+  ItemsFilterPipe,
+  ReversePipe,
+} from "@dlr-eoc/ngx-ukis-utilities";
 
-import { ClarityIcons, folderIcon, folderOpenIcon, arrowIcon, eyeIcon, eyeHideIcon, cogIcon, imageIcon, infoStandardIcon, detailsIcon, zoomInIcon, trashIcon } from '@clr/angular/icon';
-import { ClrIcon, ClrCommonFormsModule } from '@clr/angular';
-import { NgClass } from '@angular/common';
-import { LayerentryComponent } from '../layerentry/layerentry';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs/internal/operators/switchMap';
-import { of } from 'rxjs/internal/observable/of';
-import { map } from 'rxjs/internal/operators/map';
-ClarityIcons.addIcons(...[folderIcon, folderOpenIcon, arrowIcon, eyeIcon, eyeHideIcon, cogIcon, imageIcon, infoStandardIcon, detailsIcon, zoomInIcon, trashIcon]);
+import {
+  arrowIcon,
+  ClarityIcons,
+  cogIcon,
+  detailsIcon,
+  eyeHideIcon,
+  eyeIcon,
+  folderIcon,
+  folderOpenIcon,
+  imageIcon,
+  infoStandardIcon,
+  trashIcon,
+  zoomInIcon,
+} from "@clr/angular/icon";
+import { ClrCommonFormsModule, ClrIcon } from "@clr/angular";
 
+import { LayerentryComponent } from "../layerentry/layerentry";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { switchMap } from "rxjs/internal/operators/switchMap";
+import { of } from "rxjs/internal/observable/of";
+import { map } from "rxjs/internal/operators/map";
+ClarityIcons.addIcons(
+  ...[
+    folderIcon,
+    folderOpenIcon,
+    arrowIcon,
+    eyeIcon,
+    eyeHideIcon,
+    cogIcon,
+    imageIcon,
+    infoStandardIcon,
+    detailsIcon,
+    zoomInIcon,
+    trashIcon,
+  ],
+);
 
 enum EactiveTabs {
-  settings = 'settings',
-  legend = 'legend',
-  description = 'description'
+  settings = "settings",
+  legend = "legend",
+  description = "description",
 }
 type TactiveTabs = keyof typeof EactiveTabs;
 
@@ -31,17 +72,27 @@ type DynamicComponentLayerGroup = LayerGroup & {
   legendImg?: IDynamicComponent;
   action?: IDynamicComponent;
   description?: IDynamicComponent;
-}
+};
 
 @Component({
-  selector: 'ngx-ukis-layerentry-group',
-  styleUrl: './layerentry-group.scss',
-  templateUrl: './layerentry-group.html',
+  selector: "ngx-ukis-layerentry-group",
+  styleUrl: "./layerentry-group.scss",
+  templateUrl: "./layerentry-group.html",
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ClrIcon, NgClass, ClrCommonFormsModule, CdkDropList, CdkDrag, LayerentryComponent, CdkDragHandle, ItemsFilterPipe, ReversePipe, DynamicComponent],
+  imports: [
+    ClrIcon,
+    ClrCommonFormsModule,
+    CdkDropList,
+    CdkDrag,
+    LayerentryComponent,
+    CdkDragHandle,
+    ItemsFilterPipe,
+    ReversePipe,
+    DynamicComponent,
+  ],
   host: {
-    '[class.group-visible]': 'group().visible',
-    '[class]': 'group().cssClass',
+    "[class.group-visible]": "group().visible",
+    "[class]": "group().cssClass",
   },
 })
 export class LayerentryGroupComponent implements OnInit {
@@ -61,7 +112,8 @@ export class LayerentryGroupComponent implements OnInit {
   public get openAllLayersProperties() {
     const group = this.group();
     if (group && group.layers.length) {
-      return group.layers.filter((l) => l.expanded === true).length === group.layers.length;
+      return group.layers.filter((l) => l.expanded === true).length ===
+        group.layers.length;
     } else {
       return false;
     }
@@ -70,20 +122,20 @@ export class LayerentryGroupComponent implements OnInit {
   public activeTabs = {
     settings: false,
     legend: true,
-    description: false
+    description: false,
   };
 
   public dynamicComponents: {
-    legendImg: IDynamicComponent | null
-    action: IDynamicComponent | null
-    description: IDynamicComponent | null
+    legendImg: IDynamicComponent | null;
+    action: IDynamicComponent | null;
+    description: IDynamicComponent | null;
   } = { legendImg: null, action: null, description: null };
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit() {
     const group = this.group();
-    if (typeof group?.expanded === 'object') {
+    if (typeof group?.expanded === "object") {
       if (Object.keys(EactiveTabs).includes(group.expanded.tab)) {
         this.switchTab(group.expanded.tab as TactiveTabs);
         /** let the user reset the default open tab */
@@ -94,17 +146,19 @@ export class LayerentryGroupComponent implements OnInit {
       } else {
         this.setDefaultActiveTabs();
       }
-
     } else {
       this.setDefaultActiveTabs();
     }
-
   }
 
   readonly #epsg = toSignal(
     toObservable(this.mapState).pipe(
-      switchMap(state => state ? state.getMapState().pipe(map(s => s.proj?.epsg)) : of(undefined))
-    )
+      switchMap((state) =>
+        state
+          ? state.getMapState().pipe(map((s) => s.proj?.epsg))
+          : of(undefined)
+      ),
+    ),
   );
 
   private setDefaultActiveTabs() {
@@ -113,53 +167,57 @@ export class LayerentryGroupComponent implements OnInit {
     }
   }
 
-
   canZoomToGroup() {
     const group = this.group();
     const epsg = this.#epsg();
-    return !!((group.bbox && group.bbox.length >= 4) || (group.nativeBbox && epsg === group.nativeBbox.epsg && group.nativeBbox.bbox.length >= 4));
+    return !!(
+      (group.bbox && group.bbox.length >= 4) ||
+      (group.nativeBbox && epsg === group.nativeBbox.epsg &&
+        group.nativeBbox.bbox.length >= 4)
+    );
   }
 
   /**
    * obj: {any| IDynamicComponent}
    */
-  checkIsComponentItem(group: LayerGroup, compProp:  keyof Pick<LayerGroup, 'legendImg' | 'action' | 'description'>): group is DynamicComponentLayerGroup {
+  checkIsComponentItem(
+    group: LayerGroup,
+    compProp: keyof Pick<LayerGroup, "legendImg" | "action" | "description">,
+  ): group is DynamicComponentLayerGroup {
     /**
      * TODO: This function is executed quite often!!! even if a user moves on tha map. Try to minimize work here or prevent calling it so often.
      *
      * creating new objects is needed to pass and change Inputs from the groups DynamicComponent to the dynamically created component bound on the layer.
      * There is a new object created to hold the component, inputs and outputs so the group can be passed to the inputs without adding it recursively to itself.
-     **/
+     */
 
     // https://stackoverflow.com/a/65347533/10850021
     const obj = group[compProp];
     let isComp = false;
-    if (obj && typeof obj === 'object') {
-      if ('component' in obj) {
+    if (obj && typeof obj === "object") {
+      if ("component" in obj) {
         const component = obj.component;
 
         if (!obj.inputs) {
           this.dynamicComponents[compProp] = {
             component: component,
-            inputs: { group: group }
-          }
-
-        } else if (obj.inputs && !obj.inputs['group']) {
-          this.dynamicComponents[compProp] = {
-            component: obj.component,
-            // create a shallow copy of inputs so they are not changed on the original group
-            // keep in mind changing some deeper properties will reflect to the original group!
-            // https://2ality.com/2014/01/object-assign.html#2.3
-            inputs: Object.assign({}, obj.inputs, { group: group })
+            inputs: { group: group },
           };
-
-        } else if (obj.inputs && obj.inputs['group']) {
+        } else if (obj.inputs && !obj.inputs["group"]) {
           this.dynamicComponents[compProp] = {
             component: obj.component,
             // create a shallow copy of inputs so they are not changed on the original group
             // keep in mind changing some deeper properties will reflect to the original group!
             // https://2ality.com/2014/01/object-assign.html#2.3
-            inputs: Object.assign({}, obj.inputs)
+            inputs: Object.assign({}, obj.inputs, { group: group }),
+          };
+        } else if (obj.inputs && obj.inputs["group"]) {
+          this.dynamicComponents[compProp] = {
+            component: obj.component,
+            // create a shallow copy of inputs so they are not changed on the original group
+            // keep in mind changing some deeper properties will reflect to the original group!
+            // https://2ality.com/2014/01/object-assign.html#2.3
+            inputs: Object.assign({}, obj.inputs),
           };
         }
 
@@ -167,7 +225,10 @@ export class LayerentryGroupComponent implements OnInit {
           // create a shallow copy of outputs so they are not changed on the original group
           // keep in mind changing some deeper properties will reflect to the original group!
           // https://2ality.com/2014/01/object-assign.html#2.3
-          this.dynamicComponents[compProp].outputs = Object.assign({}, obj.outputs);
+          this.dynamicComponents[compProp].outputs = Object.assign(
+            {},
+            obj.outputs,
+          );
         }
         isComp = true;
       }
@@ -176,7 +237,7 @@ export class LayerentryGroupComponent implements OnInit {
   }
 
   checkBaselayer(group: LayerGroup) {
-    if (group && group.filtertype === 'Baselayers') {
+    if (group && group.filtertype === "Baselayers") {
       return true;
     } else {
       return false;
@@ -184,7 +245,7 @@ export class LayerentryGroupComponent implements OnInit {
   }
 
   checkClassHide(layer: Layer) {
-    const hasHide = layer?.cssClass?.includes('hide') || false;
+    const hasHide = layer?.cssClass?.includes("hide") || false;
     return !hasHide;
   }
 
@@ -196,7 +257,7 @@ export class LayerentryGroupComponent implements OnInit {
     }
   }
 
-  setLayerGroupIndex(group: LayerGroup, dir: number | 'up' | 'down') {
+  setLayerGroupIndex(group: LayerGroup, dir: number | "up" | "down") {
     this.layersSvc().setGroupLayerIndex(group, dir);
   }
 
@@ -210,20 +271,21 @@ export class LayerentryGroupComponent implements OnInit {
     this.layersSvc().removeLayerGroup(group);
   }
 
-
   zoomTo(group: LayerGroup) {
     const mapState = this.mapState();
     if (mapState) {
       const state = mapState.getMapState().value;
       if (group.bbox && group?.nativeBbox?.epsg !== state?.proj?.epsg) {
         mapState.setExtent(group.bbox);
-      } else if (group.nativeBbox && group.nativeBbox.epsg === state?.proj?.epsg) {
+      } else if (
+        group.nativeBbox && group.nativeBbox.epsg === state?.proj?.epsg
+      ) {
         mapState.setNativeExtent(group.nativeBbox.bbox);
       }
     }
   }
 
-  layerUpdate(event:{layer : Layer}, group: LayerGroup) {
+  layerUpdate(event: { layer: Layer }, group: LayerGroup) {
     const layer = event.layer;
     /** update event layer in the group... this is done by object reference!! */
     /* const updateLayerIndex = group.layers.findIndex(l => l.id === layer.id);
@@ -232,7 +294,6 @@ export class LayerentryGroupComponent implements OnInit {
     } */
     this.layersSvc().updateLayerGroup(group);
   }
-
 
   showProperties() {
     this.group().expanded = !this.group().expanded;
@@ -255,29 +316,35 @@ export class LayerentryGroupComponent implements OnInit {
       for (const key of Object.keys(this.activeTabs) as TactiveTabs[]) {
         this.activeTabs[key] = false;
       }
-
     } else {
       this.openAllLayersProperties = true;
 
       const group = this.group();
       if (group.legendImg) {
-        this.switchTab('legend', false);
+        this.switchTab("legend", false);
       } else if (group.description) {
-        this.switchTab('description', false);
+        this.switchTab("description", false);
       } else if (group.action) {
-        this.switchTab('settings', false);
+        this.switchTab("settings", false);
       }
     }
   }
 
   isFirst(group: LayerGroup) {
-    return this.layersSvc().isGroupFirst(group, this.layerGroups(), group.filtertype);
+    return this.layersSvc().isGroupFirst(
+      group,
+      this.layerGroups(),
+      group.filtertype,
+    );
   }
 
   isLast(group: LayerGroup) {
-    return this.layersSvc().isGroupLast(group, this.layerGroups(), group.filtertype);
+    return this.layersSvc().isGroupLast(
+      group,
+      this.layerGroups(),
+      group.filtertype,
+    );
   }
-
 
   // CDKDRagAndDrop -------------------------------------------------------------
   // https://material.angular.io/cdk/drag-drop/api
@@ -302,8 +369,10 @@ export class LayerentryGroupComponent implements OnInit {
        * get layers for cdk indexes - 'connect' 'event.container.data' and the original not filtered data
        */
       const newLayer = fiteredLayers[event.currentIndex];
-      const previousIndex = groupLayers.findIndex(l => l.id === event.item.data.id);
-      let newIndex = groupLayers.findIndex(l => l.id === newLayer.id);
+      const previousIndex = groupLayers.findIndex((l) =>
+        l.id === event.item.data.id
+      );
+      let newIndex = groupLayers.findIndex((l) => l.id === newLayer.id);
 
       // Item is not moved
       if (event.previousIndex === event.currentIndex) {
@@ -319,4 +388,3 @@ export class LayerentryGroupComponent implements OnInit {
     this.layersSvc().updateLayerGroup(group);
   }
 }
-
