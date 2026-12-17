@@ -46,7 +46,7 @@ export interface IDynamicComponent {
   selector: "[ukisAddHost]",
 })
 export class ViewRefDirective {
-  constructor(public viewContainerRef: ViewContainerRef) {}
+  readonly viewContainerRef = inject(ViewContainerRef);
 }
 
 @Component({

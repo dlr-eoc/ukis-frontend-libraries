@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormGroup, Validators, FormControl, ValidationErrors, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { UserService, IRegisterUser, IUser } from '../user-svc';
@@ -19,6 +19,7 @@ interface IusrInfoForm {
   imports: [FormsModule, ReactiveFormsModule, ClrInputModule, ClrCommonFormsModule, ClrPasswordModule]
 })
 export class RegisterComponent implements OnDestroy {
+  private readonly usrSvc = inject(UserService);
   usrInfoFormOptions: IusrInfoForm;
   usrInfoForm: FormGroup<IusrInfoForm>;
 
@@ -26,7 +27,7 @@ export class RegisterComponent implements OnDestroy {
   user!: IUser;
   submitted!: false;
 
-  constructor(private usrSvc: UserService) {
+  constructor() {
     this.usrInfoFormOptions = {
       usrName: new FormControl('', Validators.required),
       usrPass: new FormControl('', [Validators.required, Validators.minLength(4)]),

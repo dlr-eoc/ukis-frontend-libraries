@@ -3,20 +3,21 @@
 ### how to use this in a ukis-angular project
 
 ```
+import { inject } from '@angular/core';
 import { UtilStoreService } from '@dlr-eoc/services-util-store';
 ```
 
 ```
-constructor(private UtilStore: UtilStoreService,...)
+private readonly utilStore = inject(UtilStoreService);
 ```
 
 ```
 function(){
   // set value
-  this.UtilStore.local(key, value);
+  this.utilStore.local(key, value);
 
   // get value
-  const value = this.UtilStore.local(key);
+  const value = this.utilStore.local(key);
 }
 ```
 

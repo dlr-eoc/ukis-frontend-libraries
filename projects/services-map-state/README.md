@@ -5,11 +5,12 @@ The idea is similar to `@dlr-eoc/services-layers`.
 ### how to use this in a ukis-angular project
 
 ```
+import { inject } from '@angular/core';
 import { MapStateService } from '@dlr-eoc/services-map-state';
 ```
 
 ```
-constructor(public mapStateSvc: MapStateService,...)
+readonly mapStateSvc = inject(MapStateService);
 ```
 
 ```

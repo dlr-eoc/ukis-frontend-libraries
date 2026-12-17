@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { UserService } from '../user-svc';
 
@@ -11,11 +11,12 @@ import { UserService } from '../user-svc';
   imports: []
 })
 export class UserDetailsComponent implements OnDestroy {
+  readonly usrSvc = inject(UserService);
 
   usrSubsription: Subscription;
   user: any; // IUser; //angular language service error: https://github.com/angular/angular/issues/17953
 
-  constructor(public usrSvc: UserService) {
+  constructor() {
     this.usrSubsription = this.usrSvc.getUserInfo().subscribe((userinfo) => {
       this.user = userinfo.current_user;
     }, (error) => {
