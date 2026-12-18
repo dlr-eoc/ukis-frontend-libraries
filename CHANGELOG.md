@@ -113,6 +113,7 @@
  * **@dlr-eoc/map-maplibre:**
  - Apply the latest initial map state after MapLibre has loaded and the map container has a usable size. This fixes some timing issues when setting the map state.
  - Reorder multi-style layer groups correctly for every requested permutation, while avoiding redundant MapLibre `moveLayer` operations.
+ - Detect layer additions, removals, and same-count replacements by ID rather than array length, then restore the requested MapLibre stacking order.
  - Keep style layers in their original stacking order when a source is refreshed, so updating a source does not change which layers appear above or below one another.
  - Use all layers in `getLayerbeforeId`. Filtering could skip an intervening layer from another type and change the stack when restoring it.
  - Allow the usage of different coordinate reference systems in WMTS requests. Use `WmtsLayer.params.matrixSetOptions.matrixSet`. and `WmtsLayer.params.matrixSetOptions.tileMatrixPrefix`

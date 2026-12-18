@@ -6,7 +6,7 @@ import { MapStateService } from "@dlr-eoc/services-map-state";
 import { LayersService } from "@dlr-eoc/services-layers";
 import { Map } from "maplibre-gl";
 import { EocBasemapTile, OsmTileLayer, EocBaseoverlayTile } from "@dlr-eoc/base-layers-raster";
-import { getRotation } from "./maplibre.helpers";
+import { getRotation, getUkisLayerIDs } from "./maplibre.helpers";
 
 
 function addSomeLayers(component: MapMaplibreComponent, mapSvc: MapMaplibreService) {
@@ -131,6 +131,26 @@ describe("MapMaplibreComponent", () => {
     expect(mapStyle.layers.length).toBe(layers.length);
     expect((mapStyle.metadata as any)[`ukis:LayersIDs`]).toEqual(
       layers.map((l) => l.id),
+    );
+  });
+
+  it("should add/update layers and keep original stacking order", () => {
+    const initialLayers = [
+      new OsmTileLayer({ id: "order-a" }),
+      new OsmTileLayer({ id: "order-b" }),
+      new OsmTileLayer({ id: "order-c" }),
+    ];
+    component["addUpdateLayers"](initialLayers, "Layers");
+
+    const updatedLayers = [
+      initialLayers[2],
+      new OsmTileLayer({ id: "order-d" }),
+      initialLayers[0],
+    ];
+    component["addUpdateLayers"](updatedLayers, "Layers");
+
+    expect(getUkisLayerIDs(component.map, "Layers")).toEqual(
+      updatedLayers.map((layer) => layer.id),
     );
   });
 });

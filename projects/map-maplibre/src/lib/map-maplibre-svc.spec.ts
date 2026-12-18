@@ -5,6 +5,7 @@ import { StyleSpecification, Map as glMap } from 'maplibre-gl';
 import { CustomLayer, RasterLayer, VectorLayer, WmsLayer, Layer as ukisLayer } from '@dlr-eoc/services-layers';
 import testFeatureCollection from '@dlr-eoc/shared-assets/geojson/testFeatureCollection.json';
 import { createGeojsonLayer, createCustomLayer } from './maplibre-layers.helpers';
+import { getAllLayers } from './maplibre.helpers';
 
 const createMapTarget = (size: number[]) => {
   const container = document.createElement('div');
@@ -267,6 +268,30 @@ describe('MapMaplibreService', () => {
     layerAfterUpdate?.forEach(l => {
       expect(l.visibility).toBe("visible");
     });
+  });
+
+  it('should preserve layer order for multiple style layers when updating their shared source', () => {
+    const layers = [ukisCustom, ukisOsm];
+    service.setUkisLayers(layers, 'Layers', map);
+    const customStyleLayers = service.getLayersForId(ukisCustom.id, 'Layers', map)?.styleLayers ?? [];
+    expect(customStyleLayers.length).toBeGreaterThan(1);
+
+    const originalOrder = getAllLayers(map, 'Layers').map(l => l.id);
+    const customSource = ukisCustom.custom_layer.sources[ukisCustom.id];
+    if (customSource.type !== 'vector' || !customSource.tiles?.length) {
+      throw new Error('Expected the custom layer to have a vector source with tiles');
+    }
+    const updatedTiles = [customSource.tiles[0]];
+    customSource.tiles = updatedTiles;
+
+    service.setUkisLayers(layers, 'Layers', map);
+
+    expect(getAllLayers(map, 'Layers').map(l => l.id)).toEqual(originalOrder);
+    const updatedSource = map.getStyle().sources[ukisCustom.id];
+    expect(updatedSource.type).toBe('vector');
+    if (updatedSource.type === 'vector') {
+      expect(updatedSource.tiles).toEqual(updatedTiles);
+    }
   });
 
 

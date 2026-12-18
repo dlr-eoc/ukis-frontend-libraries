@@ -408,21 +408,26 @@ export class MapMaplibreComponent {
     const visiblelayers = layers.filter(i => i.visible);
 
 
-    /** if length of layers has changed add new layers */
+    /** if order of layer ids has changed add new layers */
     const mapLayers = getUkisLayerIDs(this.map, filtertype);
+    const layerIDs = new Set(layers.map(l => l.id));
+    const removedLayers = mapLayers.filter(id => !layerIDs.has(id));
+    const layerSetChanged = removedLayers.length > 0 || layers.some(l => !mapLayers.includes(l.id));
 
-    if (layers.length !== mapLayers.length) {
+    if (layerSetChanged) {
       // set only one visible at start
-      if (visiblelayers.length === 0) {
+      if (layers.length > 0 && visiblelayers.length === 0) {
         layers[0].visible = true;
       } else if (visiblelayers.length > 1) {
         layers.forEach(l => l.visible = false);
         layers[0].visible = true;
       }
 
+      removeLayerAndSource(this.map, removedLayers);
       this.mapSvc.setUkisLayers(layers, filtertype, this.map);
+      changeOrderOfLayers(this.map, layers, getUkisLayerIDs(this.map, filtertype), filtertype);
     } else {
-      /** if layers already on the map -length not changed- update them */
+      /** if layers already on the map - update them */
       this.updateLayers(layers, mapLayers, filtertype);
     }
     // console.log(layers, 'visible', visiblelayers, 'map -', mapLayers, 'map visible -', visibleMapLayers)
@@ -433,17 +438,17 @@ export class MapMaplibreComponent {
     // and this.map.addLayer or update (this.map.removeLayer and this.map.addLayer)
 
 
-    /** if length of layers has changed add new layers */
     const mapLayers = getUkisLayerIDs(this.map, filtertype);
+    const layerIDs = new Set(layers.map(l => l.id));
+    const removedLayers = mapLayers.filter(id => !layerIDs.has(id));
+    const layerSetChanged = removedLayers.length > 0 || layers.some(l => !mapLayers.includes(l.id));
 
-    if (layers.length !== mapLayers.length) {
-      const layerIDs = layers.map(l => l.id);
-      const removedLayers = mapLayers.filter(l => layerIDs.indexOf(l) === -1);
-
+    if (layerSetChanged) {
       //TODO: if layer was StyleSpecification how to remove all things from it
       removeLayerAndSource(this.map, removedLayers);
       // console.log(`reset ${filtertype}`, layers, mapLayers);
       this.mapSvc.setUkisLayers(layers, filtertype, this.map);
+      changeOrderOfLayers(this.map, layers, getUkisLayerIDs(this.map, filtertype), filtertype);
     } else {
       /** if layers already on the map - length not changed - update them */
       this.updateLayers(layers, mapLayers, filtertype);
