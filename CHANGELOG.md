@@ -109,6 +109,7 @@
  - Handle signal `input()` in `dynamicPopup` and convert the input of `getAttributes` to a signal.
 
  * **@dlr-eoc/map-maplibre:**
+ - Apply the latest initial map state after MapLibre has loaded and the map container has a usable size. This fixes some timing issues when setting the card state.
  - Allow the usage of different coordinate reference systems in WMTS requests. Use `WmtsLayer.params.matrixSetOptions.matrixSet`. and `WmtsLayer.params.matrixSetOptions.tileMatrixPrefix`
  - Add more types and fix type errors
  - Fix KMLSource `setData` add `waitForCompletion`

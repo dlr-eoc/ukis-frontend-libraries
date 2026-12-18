@@ -49,6 +49,7 @@ export class MapMaplibreComponent {
 
   /** [width, height] */
   public mapSize = [0, 0];
+  private mapLoaded = false;
   private initialMapStateSet = false;
   private initialMapState: MapState | null = null;
   private mapSvc = inject(MapMaplibreService);
@@ -153,8 +154,11 @@ export class MapMaplibreComponent {
 
     this.map.once('load', () => {
       // first wait till map and style load then layers can be add
+      // TODO: replace mapLoaded and mapCreated with a signal state
+      this.mapLoaded = true;
       this.mapCreated.next(true);
       this.mapSvc.map.next(this.map);
+      this.updateMapSize();
     });
   }
 
@@ -293,34 +297,45 @@ export class MapMaplibreComponent {
 
   private updateMapSize() {
     const mapDiv = this.getMapDiv();
-    if (mapDiv) {
-      if (mapDiv.width === this.mapSize[0] && mapDiv.height === this.mapSize[1]) {
-        if (!this.initialMapStateSet && this.initialMapState) {
-          /**
-           * If container size and map size are equal (map size 'stable')
-           * Get last state from mapStateSvc and set it, so a User can set the initial MapState in a component on ngOnInit
-           * Update map size before so view.fit can calculate correct center
-           */
-          this.setMapState(this.initialMapState);
-          this.initialMapStateSet = true;
-        }
-      } else {
-        /** update map size till container size and map size are equal */
-        this.ngZone.runOutsideAngular(() => {
-          // resize triggers setMapState so mapStateSvc.getLastAction().getValue() was incorrect -> now use the initialMapState
-          this.map.resize();
-          const container = this.map.getContainer();
-          this.mapSize = [container.clientWidth, container.clientHeight];
-        });
-      }
+    if (!mapDiv || !this.mapLoaded || mapDiv.width === 0 || mapDiv.height === 0) {
+      return;
+    }
 
+    /**
+    * If container size and map size are equal (map size 'stable')
+    * Get last state from mapStateSvc and set it, so a User can set the initial MapState in a component on ngOnInit
+    * Update map size before so view.fit can calculate correct center
+    */
+    if (mapDiv.width !== this.mapSize[0] || mapDiv.height !== this.mapSize[1]) {
+      this.ngZone.runOutsideAngular(() => {
+        // resize triggers setMapState so mapStateSvc.getLastAction().getValue() was incorrect -> now use the initialMapState
+        this.map.resize();
+        const container = this.map.getContainer();
+        this.mapSize = [container.clientWidth, container.clientHeight];
+      });
+    }
+
+    if (!this.initialMapStateSet) {
+      const initialMapState = this.initialMapState;
+      this.initialMapStateSet = true;
+      if (initialMapState) {
+        this.applyMapState(initialMapState);
+      }
     }
   }
 
   private setMapState(mapState: MapState) {
-    if (!this.initialMapState) {
-      this.initialMapState = mapState;
+    if (!this.initialMapStateSet) {
+      if (!this.initialMapState || mapState.options.notifier === 'user') {
+        this.initialMapState = mapState;
+      }
+      return;
     }
+
+    this.applyMapState(mapState);
+  }
+
+  private applyMapState(mapState: MapState) {
     const lastAction = this.mapStateSvc().getLastAction().getValue();
     if (mapState.options.notifier === 'user' && this.map) {
       if (lastAction === 'setExtent') {

@@ -103,6 +103,25 @@ describe("MapMaplibreComponent", () => {
     expect(component.map.getPitch()).toEqual(45);
   });
 
+  it("should apply the latest map state queued before the initial state is applied", () => {
+    component['initialMapStateSet'] = false;
+
+    component.mapStateSvc().setMapState({
+      zoom: 7,
+      center: { lat: 41, lon: 12 },
+      rotation: 30,
+      viewAngle: 40
+    });
+
+    component['updateMapSize']();
+
+    expect(component.map.getZoom()).toEqual(7);
+    expect(component.map.getCenter().lat).toEqual(41);
+    expect(component.map.getCenter().lng).toEqual(12);
+    expect(component.map.getPitch()).toEqual(40);
+    expect(getRotation(component.map)).toEqual(30);
+  });
+
   it("should add/update Layers to the style", () => {
     const { layers } = addSomeLayers(component, mapSvc);
     const mapStyle = component.map.getStyle();
