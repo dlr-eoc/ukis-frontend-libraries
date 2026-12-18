@@ -765,5 +765,27 @@ export function updateStyleLayerProperties(map: glMap, mllayer: StyleLayer, laye
     }
 }
 
-
-
+export function updateSourceTiles(sources: StyleSpecification['sources'],
+    sourceId: string, 
+    sourceType:'vector' | 'raster' | 'raster-dem', 
+    tiles: string[] | ((item: URL) => string)) {
+    if (sources[sourceId].type === sourceType) {
+        const source = sources[sourceId];
+        let newtiles;
+        if(Array.isArray(tiles)){
+            newtiles = tiles;
+        }else{
+            newtiles = source.tiles?.map(item => {
+            const url = new URL(item);
+            const newUrl = tiles(url);
+                return newUrl
+            });
+        }
+        sources[sourceId] = {...source,
+            tiles: newtiles
+        }
+        return sources;
+    }else{
+        return undefined;
+    }
+}

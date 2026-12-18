@@ -53,6 +53,7 @@
 ### Features
 * **@dlr-eoc/map-maplibre**
  - Use `VectorLayer.options.style` as style for all layers which are based on `createGeojsonLayer`; feature properties still take precedence ([#300](https://github.com/dlr-eoc/ukis-frontend-libraries/issues/300)).
+ - Export `updateSourceTiles` to replace or transform tile URLs for a specified source.
 
 * **@dlr-eoc/cookie-alert**
  - Replace `NgClass` with native class bindings.

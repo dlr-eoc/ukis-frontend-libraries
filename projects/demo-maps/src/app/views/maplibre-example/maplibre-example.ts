@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation, inject, effect, DestroyRef } from '@angular/core';
 import { CustomLayer, Layer, LayerGroup, LayersService, RasterLayer, StackedLayer, VectorLayer, WmsLayer, WmtsLayer } from '@dlr-eoc/services-layers';
 import { MapStateService } from '@dlr-eoc/services-map-state';
-import { MapMaplibreService, MapMaplibreComponent } from '@dlr-eoc/map-maplibre';
+import { MapMaplibreService, MapMaplibreComponent, updateSourceTiles } from '@dlr-eoc/map-maplibre';
 import { GlobeControl, StyleSpecification, TerrainControl } from 'maplibre-gl';
 
 import { OsmTileLayer, EocLitemap, BlueMarbleTile, EocBaseoverlayTile } from '@dlr-eoc/base-layers-raster';
@@ -767,17 +767,19 @@ export class MaplibreExample {
   updateLayerSource() {
     const sourceId = 'waterway-planet_eoc';
     const water = this.layerSvc.getLayerOrGroupById('waterway_planet_eoc_ID') as CustomLayer<StyleSpecification>;
-    const sources = water.custom_layer.sources;
-    const source = sources[sourceId];
-    if (source.type === 'vector' && source.tiles) {
-      source.tiles = [source.tiles[0]];
+    const newSources = updateSourceTiles(water.custom_layer.sources, sourceId, 'vector', (item) =>{
+      item.searchParams.set('TIME', '2026')
+      console.log(item);
+      return decodeURIComponent(item.toString());
+    });
+    if(newSources){
+      water.custom_layer.sources = newSources;
+      this.layerSvc.updateLayer(water);
+
+      console.log('sourceOnLayerSvc', water.custom_layer.sources[sourceId]);
+      const sourceOnMap = this.mapSvc.map.value?.getSource(sourceId);
+      console.log('sourceOnMap', sourceOnMap);
     }
-    this.layerSvc.updateLayer(water);
-
-    console.log('sourceOnLayerSvc', sources[sourceId]);
-
-    const sourceOnMap = this.mapSvc.map.value?.getSource(sourceId);
-    console.log('sourceOnMap', sourceOnMap);
   }
 
   setViewAngle() {
