@@ -338,39 +338,29 @@ export function removeLayerAndSource(map: glMap, ukisLayerID: string | string[])
  * Detect changes in layer order
  */
 export function getLayerChangeOrder(layers: ukisLayer[], mapLayerIds: string[]) {
-    let orderChanges: IlayerChange[] = [];
+    const targetLayerIds = layers.map(layer => layer.id);
+    if (mapLayerIds.length !== targetLayerIds.length ||
+        targetLayerIds.some(id => !mapLayerIds.includes(id))) {
+        return [];
+    }
 
-    let layersLength = mapLayerIds.length;
-    let index = layersLength;
-    while (index--) {
-        const mapLayer = mapLayerIds[index];
-        const layer = layers[index];
-
-        if (mapLayer !== layer.id) {
-            const orderChange: IlayerChange = {
-                layerId: layer.id,
-                beforeId: null as any
-            };
-
-
+    const orderChanges: IlayerChange[] = [];
+    for (let index = targetLayerIds.length - 1; index >= 0; index--) {
+        const mapLayerId = mapLayerIds[index];
+        const layerId = layers[index].id;
+        if (mapLayerId !== layerId) {
             /**
              * https://maplibre.org/maplibre-gl-js/docs/API/classes/maplibregl.Map/#movelayer
              * The ID of an existing layer to insert the new layer before.
              * When viewing the map, layer.id will appear beneath the beforeId layer.
              * If beforeId is omitted, the layer will be appended to the end of the layers array and appear above all other layers on the map.
              */
-            const beforeIndex = index + 1;
-            if (beforeIndex < layersLength) {
-                const beforeId = layers[beforeIndex].id;
-                orderChange.beforeId = beforeId;
-            } else if (beforeIndex === 0) {
-                const beforeId = layers[beforeIndex].id;
-                orderChange.beforeId = beforeId;
-            }
-
+            const orderChange: IlayerChange = {
+                layerId: layerId,
+                beforeId: targetLayerIds[index + 1] ?? null
+            };
             orderChanges.push(orderChange);
         }
-
     }
     return orderChanges;
 }
@@ -380,71 +370,58 @@ export function getLayerChangeOrder(layers: ukisLayer[], mapLayerIds: string[]) 
  * Change the order of map layers based on the new ukisLayers
  */
 export function changeOrderOfLayers(map: glMap, layers: ukisLayer[], mapLayerIds: string[], filtertype: Tgroupfiltertype) {
-    const layerChange = getLayerChangeOrder(layers, mapLayerIds);
-    const length = layerChange.length;
-    if (length) {
-        for (let index = 0; index < length; index++) {
-            const lc = layerChange[index];
-            if (index >= 1) {
-                const newMapLayerIds = getUkisLayerIDs(map, filtertype)
-                const newlayerChange = getLayerChangeOrder(layers, newMapLayerIds);
-                // Stop moving layers because the order is already the same as in the new layer array.
-                if (newlayerChange.length === 0) {
-                    break;
-                }
-            }
-            changeOrderOfLayer(map, lc);
+    const actualLayerIds = getUkisLayerIDs(map, filtertype);
+    let currentLayerIds = mapLayerIds.length === actualLayerIds.length &&
+        mapLayerIds.every((id, index) => id === actualLayerIds[index])
+        ? mapLayerIds
+        : actualLayerIds;
+    const targetLayerIds = layers.map(layer => layer.id);
+    if (currentLayerIds.length !== targetLayerIds.length ||
+        targetLayerIds.some(id => !currentLayerIds.includes(id))) {
+        return;
+    }
+
+    while (true) {
+        const orderChanges = getLayerChangeOrder(layers, currentLayerIds);
+        if (orderChanges.length === 0) {
+            return;
         }
+
+        changeOrderOfLayer(map, orderChanges[0]);
+        const updatedLayerIds = getUkisLayerIDs(map, filtertype);
+        if (updatedLayerIds.length !== currentLayerIds.length ||
+            updatedLayerIds.every((id, index) => id === currentLayerIds[index])) {
+            return;
+        }
+        currentLayerIds = updatedLayerIds;
     }
 }
 
 export function changeOrderOfLayer(map: glMap, layerChange: IlayerChange) {
-    if (layerChange && layerChange.beforeId) {
-        const layerMapLayers = getLayersAndSources(map, layerChange.layerId).layers;
-        const beforeMapLayers = getLayersAndSources(map, layerChange.beforeId).layers;
-        /* const layerMapLayers = getFirstAndLastLayer(map, layerChange.layerId);
-        const beforeMapLayers = getFirstAndLastLayer(map, layerChange.beforeId); */
-        /**
-         * if the layer before the one to be moved has several layers, move the layer on beforeMapLayers[0]
-         * If there is no layer before, move it to the top.
-         *
-         * https://maplibre.org/maplibre-gl-js/docs/API/classes/maplibregl.Map/#movelayer
-         * -  If beforeId is omitted, the layer will be appended to the end of the layers array... -
-         */
-        if (beforeMapLayers.length >= 1) {
-            layerChange.beforeId = beforeMapLayers[0].id;
-        } else {
-            layerChange.beforeId = null;
-        }
-
-
-        /** If the layer which should be moved has several layers, move all of them. */
-        if (layerMapLayers.length > 1) {
-            // reverse to move
-            layerMapLayers.reverse();
-            layerMapLayers.forEach((value: LayerSpecification, index: number) => {
-                // Move the first layer to the Before ID and then move all layer after the moved layer.
-                if (index === 0) {
-                    if (layerChange.beforeId) {
-                        map.moveLayer(value.id, layerChange.beforeId);
-                    } else {
-                        map.moveLayer(value.id);
-                    }
-                } else {
-                    const beforeLayer = layerMapLayers[index - 1];
-                    map.moveLayer(value.id, beforeLayer.id);
-                }
-            });
-        } else if (layerMapLayers.length === 1) {
-            const layer = layerMapLayers[0];
-            if (layerChange.beforeId) {
-                map.moveLayer(layer.id, layerChange.beforeId);
-            } else {
-                map.moveLayer(layer.id)
-            }
-        } else {
-            // layerMapLayers.length === 0
-            // there is nothing to move
-        }
+    if (!layerChange) {
+        return;
     }
+
+    const layerMapLayers = getLayersAndSources(map, layerChange.layerId).layers;
+    if (layerMapLayers.length === 0) {
+        return;
+    }
+
+    const beforeMapLayers = layerChange.beforeId ? getLayersAndSources(map, layerChange.beforeId).layers : [];
+    const beforeId = beforeMapLayers[0]?.id;
+    const layersToMove = [...layerMapLayers].reverse();
+
+    /**
+     * MapLibre inserts a layer before beforeId, so it appears beneath that layer.
+     * Omitting beforeId appends the layer to the style and places it above the others.
+     * https://maplibre.org/maplibre-gl-js/docs/API/classes/maplibregl.Map/#movelayer
+     */
+    layersToMove.forEach((layer, index) => {
+        const targetBeforeId = index === 0 ? beforeId : layersToMove[index - 1].id;
+        if (targetBeforeId) {
+            map.moveLayer(layer.id, targetBeforeId);
+        } else {
+            map.moveLayer(layer.id);
+        }
+    });
 }

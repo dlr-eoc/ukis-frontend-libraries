@@ -569,6 +569,36 @@ describe('MaplibreHelpers', () => {
         expect(newMapLayers).toEqual(allChangeLayers);
     });
 
+    it('should reorder multi-style layers in every requested order', () => {
+        map.addSource('planet_eoc', planet_eoc);
+        ukisPlaceLayer.filtertype = 'Layers';
+        ukisPlaceLayer.custom_layer.layers.forEach(layer => {
+            layer.metadata = addUkisLayerMetadata(ukisPlaceLayer);
+        });
+        const initialLayers = [ukisWaterLayer, ukisLandLayer, ukisPlaceLayer];
+        initialLayers.flatMap(layer => layer.custom_layer.layers).forEach(layer => map.addLayer(layer));
+
+        const permutations = [
+            [initialLayers[0], initialLayers[1], initialLayers[2]],
+            [initialLayers[0], initialLayers[2], initialLayers[1]],
+            [initialLayers[1], initialLayers[0], initialLayers[2]],
+            [initialLayers[1], initialLayers[2], initialLayers[0]],
+            [initialLayers[2], initialLayers[0], initialLayers[1]],
+            [initialLayers[2], initialLayers[1], initialLayers[0]],
+        ];
+
+        for (const targetLayers of permutations) {
+            const targetStyleLayerIds = targetLayers.flatMap(layer => layer.custom_layer.layers.map(styleLayer => styleLayer.id));
+            changeOrderOfLayers(map, targetLayers, getUkisLayerIDs(map, 'Layers'), 'Layers');
+            expect(getAllLayers(map, 'Layers').map(layer => layer.id)).toEqual(targetStyleLayerIds);
+
+            const moveLayerSpy = vi.spyOn(map, 'moveLayer');
+            changeOrderOfLayers(map, targetLayers, getUkisLayerIDs(map, 'Layers'), 'Layers');
+            expect(moveLayerSpy).not.toHaveBeenCalled();
+            moveLayerSpy.mockRestore();
+        }
+    });
+
     it('should set/get rotation and view angle', () => {
       const rotation = 45;
       const viewAngle = 45;
