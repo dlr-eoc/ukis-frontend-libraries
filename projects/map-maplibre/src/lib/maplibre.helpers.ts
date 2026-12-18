@@ -209,8 +209,7 @@ export function getLayerbeforeId(map: glMap, layerOrId: string | StyleLayer) {
         return undefined;
     }
 
-    const filtertype = getUkisLayerMetadata(mllayer)[UKIS_METADATA.filtertype];
-    const layers = getAllLayers(map, filtertype);
+    const layers = getAllLayers(map);
     const index = layers.findIndex((item) => item.id === mllayer.id);
 
     if (index < layers.length - 1) {
