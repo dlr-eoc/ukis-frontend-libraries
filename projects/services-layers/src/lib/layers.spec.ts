@@ -566,6 +566,35 @@ describe('LayersService', () => {
     expect(flatt2[3]).toBe(layer3);
   });
 
+  it('should move a top-level layer to an index within its filtertype slot', async () => {
+    layer1.filtertype = 'Layers';
+    layer2.filtertype = 'Layers';
+    layer3.filtertype = 'Layers';
+    layergroup1.filtertype = 'Overlays';
+
+    service.setLayerGroups([layer1, layergroup1, layer2, layer3]);
+    service.setLayerIndexInSlot(layer3, 0, 'Layers');
+
+    const groups = await firstValueFrom(service.getLayerGroups());
+    expect(groups).toEqual([layer3, layergroup1, layer1, layer2]);
+    expect(await firstValueFrom(service.getLayers())).toEqual([layer3, layer1, layer2]);
+  });
+
+  it('should move a layer by its reversed visible index when requested', async () => {
+    layer1.filtertype = 'Layers';
+    layer2.filtertype = 'Layers';
+    layer2.cssClass = 'hide';
+    layer3.filtertype = 'Layers';
+    layer4.filtertype = 'Layers';
+    layergroup1.filtertype = 'Overlays';
+
+    service.setLayerGroups([layer1, layergroup1, layer2, layer3, layer4]);
+    service.setLayerIndexInSlot(layer1, 0, 'Layers', true);
+
+    const groups = await firstValueFrom(service.getLayerGroups());
+    expect(groups).toEqual([layer2, layergroup1, layer3, layer4, layer1]);
+  });
+
   // test for layer-control drag and drop
   it('should set correct zIndex for groups or layers', async () => {
     // layer2 == 0, layer1 == 1, layer4 == 2 layer3 == 3

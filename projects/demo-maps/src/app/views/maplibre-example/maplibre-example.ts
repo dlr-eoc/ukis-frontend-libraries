@@ -45,7 +45,7 @@ export class MaplibreExample {
       // this.subscribeToMapState();
 
       effectRef.destroy();
-    }, { manualCleanup: true });
+    });
 
     /**
      * old ngOnDestroy
@@ -739,6 +739,110 @@ export class MaplibreExample {
     };
     layer.bbox = [11.771870735772268, 47.44101685032831, 11.85227430395085, 47.49013323424285];
     this.layerSvc.updateLayer(layer);
+  }
+
+  addLayer(){
+    const testLayerSourceId = 'test-layer-planet_eoc';
+    const testLayer = new CustomLayer({
+      id: 'testLayerUpdate',
+      name: 'Test Layer Update (boundary)',
+      type: 'custom',
+      visible: true,
+      removable: true,
+      custom_layer: {
+        version: 8,
+        // Use a different source for layers, to improve render quality
+        sources: {
+          // The url to the tilejson is not public available so we use the tiles array to skip the request, to make use of the tms service. See https://github.com/openlayers/ol-mapbox-style/blob/v8.2.1/src/util.js#L109
+          [testLayerSourceId]: // 'planet_eoc':
+          {
+            "type": "vector",
+            "url": "",
+            "tiles": [
+              "https://a.tiles.geoservice.dlr.de/service/tms/1.0.0/planet_eoc@EPSG%3A900913@pbf/{z}/{x}/{y}.pbf?flipy=true",
+              "https://b.tiles.geoservice.dlr.de/service/tms/1.0.0/planet_eoc@EPSG%3A900913@pbf/{z}/{x}/{y}.pbf?flipy=true",
+              "https://c.tiles.geoservice.dlr.de/service/tms/1.0.0/planet_eoc@EPSG%3A900913@pbf/{z}/{x}/{y}.pbf?flipy=true",
+              "https://d.tiles.geoservice.dlr.de/service/tms/1.0.0/planet_eoc@EPSG%3A900913@pbf/{z}/{x}/{y}.pbf?flipy=true"
+            ]
+          }
+        },
+        layers: [
+          {
+            "id": "boundary-land-level-4",
+            "type": "line",
+            "source": testLayerSourceId, // 'planet_eoc',
+            "source-layer": "boundary",
+            "minzoom": 2,
+            "filter": [
+              "all",
+              [">=", "admin_level", 3],
+              ["<=", "admin_level", 8],
+              ["!=", "maritime", 1]
+            ],
+            "layout": {
+              "line-join": "round",
+              "visibility": "visible"
+            },
+            "paint": {
+              "line-color": "#9e9cab",
+              "line-dasharray": [3, 1, 1, 1],
+              "line-width": {
+                "base": 1.4,
+                "stops": [
+                  [4, 0.4],
+                  [5, 1],
+                  [12, 3]
+                ]
+              }
+            }
+          },
+          {
+            "id": "boundary-land-level-2",
+            "type": "line",
+            "source": testLayerSourceId, // 'planet_eoc',
+            "source-layer": "boundary",
+            "filter": [
+              "all",
+              ["==", "admin_level", 2],
+              ["!=", "maritime", 1],
+              ["!=", "disputed", 1]
+            ],
+            "layout": {
+              "line-cap": "round",
+              "line-join": "round",
+              "visibility": "visible"
+            },
+            "paint": {
+              "line-color": "hsl(248, 7%, 66%)",
+              "line-width": {
+                "base": 1,
+                "stops": [
+                  [0, 0.6],
+                  [4, 1.4],
+                  [5, 2],
+                  [12, 8]
+                ]
+              }
+            }
+          }
+        ]
+      }
+    });
+
+    this.layerSvc.addLayer(testLayer, 'Layers');
+  }
+
+  moveLayer() {
+    const layerId = 'testLayerUpdate';
+    const targetIndex = 2;
+    const layer = this.layerSvc.getLayerOrGroupById(layerId);
+
+    if (!(layer instanceof Layer) || layer.filtertype !== 'Layers') {
+      console.warn(`Layer ${layerId} is not a top-level layer in the Layers slot.`);
+      return;
+    }
+
+    this.layerSvc.setLayerIndexInSlot(layer, targetIndex, 'Layers', true);
   }
 
   updateStyleLayer() {

@@ -86,6 +86,7 @@
 
 * **@dlr-eoc/services-layers:**
  - More options to create `WMTSTileGrid` on `IListMatrixSet`. The new optional options are `extent?: TGeoExtent`, `origin?: number[]`, `origins?: [number, number][]`, `tileSizes?: number[]` and `sizes?: [number, number][];`.
+ - Add `setLayerIndexInSlot` to move a top-level layer or group to a zero-based position within its filtertype slot, with optional reversed display ordering that skips hidden items.
 
 **@dlr-eoc/ngx-ukis-ui-clarity:**
  - Input `setViewExtent` on `<ukis-projection-switch>` to configure if the `view.extent` is set on `mapSvc.setProjection` - Default `true` like before.

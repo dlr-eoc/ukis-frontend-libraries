@@ -381,6 +381,64 @@ export class LayersService {
   }
 
   /**
+   * Moves a top-level layer or group to a zero-based index within its filtertype slot.
+   * When reverseDisplayOrder is true, the target index refers to the reversed, visible slot order.
+   */
+  public setLayerIndexInSlot(
+    item: Layer | LayerGroup,
+    targetIndex: number,
+    filtertype: TFiltertypes,
+    reverseDisplayOrder = false
+  ) {
+    if (!Number.isInteger(targetIndex)) {
+      console.error(`Target index for ${item.id} must be an integer.`);
+      return;
+    }
+
+    if (item.filtertype !== filtertype) {
+      console.error(`Layer or group ${item.id} belongs to ${item.filtertype}, not ${filtertype}.`);
+      return;
+    }
+
+    const storeItems = this.store.getValue();
+    const slotItems = storeItems.filter(storeItem => storeItem.filtertype === filtertype);
+    const currentIndex = slotItems.indexOf(item);
+    if (currentIndex === -1) {
+      console.error(`Layer or group ${item.id} is not a top-level item in the ${filtertype} slot.`);
+      return;
+    }
+
+    const displayedItems = reverseDisplayOrder
+      ? slotItems.filter(slotItem => !slotItem.cssClass?.includes('hide')).reverse()
+      : slotItems;
+    if (displayedItems.length === 0) {
+      console.error(`Cannot move ${item.id}; the ${filtertype} slot has no visible items.`);
+      return;
+    }
+
+    const displayedIndex = Math.max(0, Math.min(targetIndex, displayedItems.length - 1));
+    const destinationIndex = slotItems.indexOf(displayedItems[displayedIndex]);
+    if (currentIndex === destinationIndex) {
+      return;
+    }
+
+    this.arrayMove(slotItems, currentIndex, destinationIndex);
+
+    let slotIndex = 0;
+    const reorderedStoreItems = storeItems.map(storeItem => {
+      if (storeItem.filtertype !== filtertype) {
+        return storeItem;
+      }
+      return slotItems[slotIndex++];
+    });
+
+    this.store.next(reorderedStoreItems);
+    this.baseLayers.next(this.filterBaseLayers());
+    this.layers.next(this.filterLayers());
+    this.overlays.next(this.filterOverlays());
+  }
+
+  /**
    * Get the Number of Items from Layerservice Store filtered by filtertype
    * filtertype: TFiltertypes
    */
