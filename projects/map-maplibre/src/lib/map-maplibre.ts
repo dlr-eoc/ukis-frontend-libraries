@@ -129,7 +129,7 @@ export class MapMaplibreComponent {
       },
       "sources": {},
       "sprite": "https://openmaptiles.github.io/positron-gl-style/sprite",
-      "glyphs": "http://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
+      "glyphs": "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
       "layers": []
     };
 
