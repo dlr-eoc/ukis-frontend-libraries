@@ -307,9 +307,10 @@ export function createLayersFromGeojsonTypes(feature: MapGeoJSONFeature, l: ukis
         'stroke-width': 1.25,
         'circle-radius': 5
     } as const;
+    const layerStyle = l instanceof ukisVectorLayer ? l.options?.style : undefined;
 
     const coalesce = <T>(key: keyof typeof defaultStyle) => {
-        const style: DataDrivenPropertyValueSpecification<T> = ['coalesce', ['get', key], defaultStyle[key]];
+        const style: DataDrivenPropertyValueSpecification<T> = ['coalesce', ['get', key], layerStyle?.[key] ?? defaultStyle[key]];
         return style;
     }
 

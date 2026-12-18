@@ -98,6 +98,27 @@ addBaselayers() {
 }
 ```
 
+## GeoJSON vector styles
+
+For GeoJSON vector layers, Map-Maplibre uses `options.style` as the fallback for the SimpleStyle properties `fill`, `stroke`, `stroke-width`, and `circle-radius`. Matching properties on individual GeoJSON features take precedence.
+
+```ts
+new VectorLayer({
+    id: 'geojson',
+    name: 'Layer',
+    type: 'geojson',
+    data: dataObject,
+    options: {
+        style: {
+            fill: 'rgba(255,255,255,0.4)',
+            stroke: '#3399CC',
+            'stroke-width': 2,
+            'circle-radius': 8
+        }
+    }
+});
+```
+
 
 ## TODO
 - There are currently no popups implemented for layers

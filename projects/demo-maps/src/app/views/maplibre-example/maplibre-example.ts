@@ -497,7 +497,13 @@ export class MaplibreExample {
       type: 'geojson',
       data: testData,
       bbox: [5.461, 8.631, 53.931, 42.193],
-      visible: false
+      visible: false,
+      options:{
+        style: {
+            stroke: '#de79c8',
+            'stroke-width': 5,
+        }
+      }
     });
 
 

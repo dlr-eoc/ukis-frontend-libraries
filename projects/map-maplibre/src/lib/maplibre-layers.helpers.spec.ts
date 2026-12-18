@@ -4,7 +4,7 @@ import {
     createGetMapUrl, createGetTileUrl, createBaseLayer, updateStyleLayerProperties
 } from './maplibre-layers.helpers';
 import testFeatureCollection from '@dlr-eoc/shared-assets/geojson/testFeatureCollection.json';
-import { RasterSourceSpecification, StyleSpecification, StyleLayer, Map as glMap, GeoJSONFeature } from 'maplibre-gl';
+import { CircleLayerSpecification, FillLayerSpecification, LineLayerSpecification, RasterSourceSpecification, StyleSpecification, StyleLayer, Map as glMap, GeoJSONFeature } from 'maplibre-gl';
 import { UKIS_METADATA, getOpacityPaintProperty, addUkisLayerMetadata, IukisMetadata } from './maplibre.helpers';
 import { TestBed } from '@angular/core/testing';
 import { MapMaplibreService } from './map-maplibre-svc';
@@ -263,6 +263,34 @@ describe('MaplibreLayerHelpers', () => {
         // This is not true if there is only one polygon in the features, then there is one more layer.
         expect(uniqueGeomTypes.length).toEqual(geoJsonLayers.length);
     });
+
+    it('applies VectorLayer style options as GeoJSON style defaults', () => {
+        const style = {
+            fill: 'rgba(255,255,255,0.4)',
+            stroke: '#3399CC',
+            'stroke-width': 2,
+            'circle-radius': 8
+        };
+        const geoJsonLayer = new VectorLayer({
+            id: 'styled_geojson',
+            name: 'Styled GeoJSON',
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] },
+            options: { style }
+        });
+
+        const layers = createGeojsonLayer(geoJsonLayer).layers;
+        const fillLayer = layers.find((layer): layer is FillLayerSpecification => layer.type === 'fill');
+        const lineLayer = layers.find((layer): layer is LineLayerSpecification => layer.type === 'line');
+        const circleLayer = layers.find((layer): layer is CircleLayerSpecification => layer.type === 'circle');
+
+        expect(fillLayer?.paint?.['fill-color']).toEqual(['coalesce', ['get', 'fill'], style.fill]);
+        expect(lineLayer?.paint?.['line-color']).toEqual(['coalesce', ['get', 'stroke'], style.stroke]);
+        expect(lineLayer?.paint?.['line-width']).toEqual(['coalesce', ['get', 'stroke-width'], style['stroke-width']]);
+        expect(circleLayer?.paint?.['circle-color']).toEqual(['coalesce', ['get', 'fill'], style.fill]);
+        expect(circleLayer?.paint?.['circle-radius']).toEqual(['coalesce', ['get', 'circle-radius'], style['circle-radius']]);
+    });
+
     //  TODO:createLayersFromGeojsonTypes
 
     //  TODO:creteDefaultGeojsonLayers
