@@ -643,6 +643,12 @@ export function updateSource(map: glMap, layer: ukisLayer, oldSource: Source) {
                 return undefined;
             }
         });
+        const sourceLayerIds = new Set(layersWhitSource.map(l => l.id));
+        const layersWithBeforeId = layersWhitSource.map(layer => {
+            const index = allLayers.findIndex(item => item.id === layer.id);
+            const beforeLayer = allLayers.slice(index + 1).find(item => !sourceLayerIds.has(item.id));
+            return { layer, beforeId: beforeLayer?.id };
+        });
         const newLS = createLayer(layer);
         if (newLS) {
             const newSourceSpec = newLS.sources[oldSourceId]; // layer.id
@@ -655,9 +661,13 @@ export function updateSource(map: glMap, layer: ukisLayer, oldSource: Source) {
                 map.removeSource(oldSourceId); // layer.id
                 // console.log('update source', oldSourceId, layer, newSourceSpec);
                 map.addSource(oldSourceId, newSourceSpec); // layer.id
-                layersWhitSource.forEach(l => {
-                    map.addLayer(l);
-                    // console.log('update layer for source', l.id);
+                layersWithBeforeId.forEach(({ layer: mapLayer, beforeId }) => {
+                    if (beforeId && map.getLayer(beforeId)) {
+                        map.addLayer(mapLayer, beforeId);
+                    } else {
+                        map.addLayer(mapLayer);
+                    }
+                    // console.log('update layer for source', mapLayer.id);
                 });
             }
         }

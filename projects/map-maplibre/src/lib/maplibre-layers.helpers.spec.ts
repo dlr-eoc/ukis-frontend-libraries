@@ -1,11 +1,11 @@
 import { CustomLayer, Layer, RasterLayer, VectorLayer, WmsLayer, WmtsLayer } from '@dlr-eoc/services-layers';
 import {
     createWmsLayer, createWmtsLayer, createGeojsonLayer, createCustomLayer,
-    createGetMapUrl, createGetTileUrl, createBaseLayer, updateStyleLayerProperties
+    createGetMapUrl, createGetTileUrl, createBaseLayer, updateSource, updateStyleLayerProperties
 } from './maplibre-layers.helpers';
 import testFeatureCollection from '@dlr-eoc/shared-assets/geojson/testFeatureCollection.json';
 import { CircleLayerSpecification, FillLayerSpecification, LineLayerSpecification, RasterSourceSpecification, StyleSpecification, StyleLayer, Map as glMap, GeoJSONFeature } from 'maplibre-gl';
-import { UKIS_METADATA, getOpacityPaintProperty, addUkisLayerMetadata, IukisMetadata } from './maplibre.helpers';
+import { UKIS_METADATA, getAllLayers, getOpacityPaintProperty, addUkisLayerMetadata, IukisMetadata } from './maplibre.helpers';
 import { TestBed } from '@angular/core/testing';
 import { MapMaplibreService } from './map-maplibre-svc';
 
@@ -427,5 +427,42 @@ describe('MaplibreLayerHelpers - use mapservice', () => {
         expect(waterLayerAfter?.visibility).toBe("visible");
         expect(waterLayerAfter?.getPaintProperty(paintProp)).toBe(newColor);
     });
+
+    it('should preserve style-layer order when updating a shared source', () => {
+        service.setUkisLayers([ukisCustom, ukisOsm], 'Layers', map);
+        const customStyleLayers = service.getLayersForId(ukisCustom.id, 'Layers', map)?.styleLayers ?? [];
+        expect(customStyleLayers.length).toBeGreaterThan(1);
+
+        const middleLayerId = customStyleLayers[1]?.id;
+        if (!middleLayerId) {
+            throw new Error('Expected the custom layer to have multiple style layers');
+        }
+        map.moveLayer(ukisOsm.id, middleLayerId);
+        const originalOrder = getAllLayers(map).map(layer => layer.id);
+        const rasterIndex = originalOrder.indexOf(ukisOsm.id);
+        expect(originalOrder.indexOf(customStyleLayers[0].id)).toBeLessThan(rasterIndex);
+        expect(rasterIndex).toBeLessThan(originalOrder.indexOf(middleLayerId));
+
+        const customSource = ukisCustom.custom_layer.sources[ukisCustom.id];
+        if (customSource.type !== 'vector' || !Array.isArray(customSource.tiles) || customSource.tiles.length < 2) {
+            throw new Error('Expected the custom layer to have a vector source with multiple tile URLs');
+        }
+        const updatedTiles = customSource.tiles.slice(0, 1);
+        customSource.tiles = updatedTiles;
+
+        const oldSource = map.getSource(ukisCustom.id);
+        if (!oldSource) {
+            throw new Error('Expected the custom source to exist on the map');
+        }
+        updateSource(map, ukisCustom, oldSource);
+
+        expect(getAllLayers(map).map(layer => layer.id)).toEqual(originalOrder);
+        const updatedSource = map.getStyle().sources[ukisCustom.id];
+        expect(updatedSource.type).toBe('vector');
+        if (updatedSource.type === 'vector') {
+            expect(updatedSource.tiles).toEqual(updatedTiles);
+        }
+    });
+
 
 });
