@@ -19,6 +19,43 @@ const createMapTarget = (size: number[]) => {
   };
 };
 
+const createStyleVectorLayer = (id: string, sourceName: string, owner: string, sprite?: string) => new VectorLayer({
+  id,
+  name: id,
+  type: 'tms',
+  attribution: 'Shared attribution',
+  options: {
+    style: {
+      styleSpecification: {
+        version: 8,
+        ...(sprite ? { sprite } : {}),
+        sources: {
+          [sourceName]: {
+            type: 'geojson',
+            data: {
+              type: 'FeatureCollection',
+              features: [{
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [0, 0] },
+                properties: { owner }
+              }]
+            }
+          }
+        },
+        layers: [
+          { id: 'background', type: 'background', paint: { 'background-color': '#fff' } },
+          {
+            id: 'feature',
+            type: 'circle',
+            source: sourceName,
+            paint: { 'circle-radius': 2, 'circle-color': '#f00' }
+          }
+        ]
+      }
+    }
+  }
+});
+
 
 let ukisOsm: RasterLayer;
 let ukisCustom: CustomLayer<StyleSpecification>;
@@ -270,6 +307,26 @@ describe('MapMaplibreService', () => {
     });
   });
 
+  it('should prepare a style once when updating all of its style layers', () => {
+    const layer = createStyleVectorLayer('batched', 'shared', 'same');
+    layer.visible = false;
+    service.setUkisLayers([layer], 'Layers', map);
+
+    const styleLayers = service.getLayersForId(layer.id, 'Layers', map)?.styleLayers ?? [];
+    const createLayerSpy = vi.spyOn(service, 'createLayer');
+    const setPaintPropertySpy = vi.spyOn(map, 'setPaintProperty');
+
+    layer.visible = true;
+    service.updateMlLayers(styleLayers, layer, map);
+
+    expect(createLayerSpy).toHaveBeenCalledTimes(1);
+    expect(setPaintPropertySpy).not.toHaveBeenCalled();
+    expect(styleLayers.every(styleLayer => map.getLayer(styleLayer.id)?.visibility === 'visible')).toBe(true);
+
+    createLayerSpy.mockRestore();
+    setPaintPropertySpy.mockRestore();
+  });
+
   it('should preserve layer order for multiple style layers when updating their shared source', () => {
     const layers = [ukisCustom, ukisOsm];
     service.setUkisLayers(layers, 'Layers', map);
@@ -302,6 +359,53 @@ describe('MapMaplibreService', () => {
     const mapStyle = map.getStyle();
     expect(mapStyle.layers.length).toEqual(style.layers.length);
     expect(Object.keys(mapStyle.sources).length).toEqual(Object.keys(style.sources).length);
+  });
+
+  it('should namespace colliding layers and keep multiple backgrounds below feature layers', () => {
+    const first = createStyleVectorLayer('first', 'shared', 'same');
+    const second = createStyleVectorLayer('second', 'shared', 'same');
+
+    service.setUkisLayers([first, second], 'Layers', map);
+
+    const style = map.getStyle();
+    expect(style.layers.map(layer => layer.id)).toEqual([
+      'background',
+      'second:background',
+      'feature',
+      'second:feature'
+    ]);
+    expect(Object.keys(style.sources)).toEqual(['shared']);
+  });
+
+  it('should namespace a source ID when the same ID has a different definition', () => {
+    const first = createStyleVectorLayer('first', 'shared', 'first-data');
+    const second = createStyleVectorLayer('second', 'shared', 'second-data');
+
+    service.setUkisLayers([first, second], 'Layers', map);
+
+    expect(Object.keys(map.getStyle().sources).sort()).toEqual(['second:shared', 'shared']);
+    expect(map.getLayer('second:feature')?.source).toBe('second:shared');
+  });
+
+  it('should restore missing layers from a partially present style and update visibility', () => {
+    const layer = createStyleVectorLayer('partial', 'shared', 'data');
+    layer.visible = false;
+    service.setUkisLayers([layer], 'Layers', map);
+    map.removeLayer('feature');
+
+    layer.visible = true;
+    service.setUkisLayers([layer], 'Layers', map);
+
+    expect(map.getLayer('feature')).toBeTruthy();
+    expect(map.getLayer('feature')?.visibility).toBe('visible');
+    expect(map.getLayer('background')?.visibility).toBe('visible');
+  });
+
+  it('should reject a style with incompatible global sprite resources', () => {
+    const layer = createStyleVectorLayer('sprite-layer', 'shared', 'data', 'https://example.com/sprite');
+
+    expect(() => service.setUkisLayers([layer], 'Layers', map))
+      .toThrowError(/"sprite" must match the map's base style/);
   });
 
 

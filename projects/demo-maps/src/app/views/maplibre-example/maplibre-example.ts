@@ -8,6 +8,7 @@ import { OsmTileLayer, EocLitemap, BlueMarbleTile, EocBaseoverlayTile } from '@d
 import greyscale from '@dlr-eoc/shared-assets/open-map-styles/open-map-style.json';
 import placeLabels from '@dlr-eoc/shared-assets/open-map-styles/open-map-style-place-labels.json';
 import testData from '@dlr-eoc/shared-assets/geojson/test.collection.json';
+import bm_web_wld from '@dlr-eoc/shared-assets/open-map-styles/bm_web_wld_col.json';
 import { Subscription } from 'rxjs';
 
 import { ClarityIcons, layersIcon, worldIcon, cogIcon } from '@clr/angular/icon';
@@ -157,6 +158,20 @@ export class MaplibreExample {
           style: {
             styleSpecification: greyscale,
             styleSource: 'planet_eoc'
+          }
+        },
+        visible: false
+      }),
+      new VectorLayer({
+        name: 'BKG basemap (V-Tiles)',
+        id: 'bm_web_wld_col',
+        attribution: `© 2026 basemap.de / BKG | Datenquellen: © GeoBasis-DE`,
+        description: `<a href="https://basemap.de/produkte-und-dienste/web-vektor-world/" target="_blank">basemap.de Web Vektor</a>`,
+        type: 'tms',
+        options: {
+          style: {
+            styleSpecification: bm_web_wld,
+            clone: false
           }
         },
         visible: false

@@ -16,6 +16,7 @@ interface IlayerChange {
 export interface IukisMetadata {
     'ukis:layerID': ukisLayer['id'];
     'ukis:filtertype': ukisLayer['filtertype'];
+    'ukis:styleLayerID'?: string;
     'ukis:ignore-opacity'?: boolean;
     'ukis:ignore-visibility'?: boolean;
 }
@@ -23,6 +24,7 @@ export interface IukisMetadata {
 export const UKIS_METADATA = {
     layerID: 'ukis:layerID',
     filtertype: 'ukis:filtertype',
+    styleLayerID: 'ukis:styleLayerID',
     ignoreOpacity: 'ukis:ignore-opacity',
     ignoreVisibility: 'ukis:ignore-visibility',
 } as const;
@@ -312,7 +314,7 @@ export function removeLayerAndSource(map: glMap, ukisLayerID: string | string[])
     groupIds.forEach(item => {
         const ls = getLayersAndSources(map, item);
         toRemove.layers.push(...ls.layers);
-        toRemove.sources = ls.sources;
+        Object.assign(toRemove.sources, ls.sources);
     });
 
     toRemove.layers.forEach(l => {

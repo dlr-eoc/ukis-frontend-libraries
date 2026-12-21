@@ -621,7 +621,12 @@ export function createLayer(newLayer: ukisLayer) {
 }
 
 
-export function updateSource(map: glMap, layer: ukisLayer, oldSource: Source) {
+export function updateSource(
+    map: glMap,
+    layer: ukisLayer,
+    oldSource: Source,
+    layerSpecification?: LayerSourceSpecification | StyleSpecification
+) {
     /**
      * why we do not use oldSource -> from map.getSource(mllayer.source); and try to update it? -> currently does not emit updates of single layers
      * we would have to do all things manually e.g. map.getSource(...).setTiles(), ... setUrl(), unloadTile()... and also events??
@@ -635,50 +640,63 @@ export function updateSource(map: glMap, layer: ukisLayer, oldSource: Source) {
 
     // layer.id is used here because we use this on creation of the layers 
     // for custom layers we have the problem that this could be different, then we try to use oldSourceId
-    const hasSourceLayerId = map.getStyle().sources[layer.id];
+    const currentStyle = map.getStyle();
+    const hasSourceLayerId = currentStyle.sources[layer.id];
     const oldSourceId = (hasSourceLayerId) ? layer.id : oldSource.id;
-    const oldSourceSpec = map.getStyle().sources[oldSourceId];
-    if (oldSourceSpec) {
-        const allLayers = getAllLayers(map);
-        const layersWhitSource = allLayers.filter(l => {
-            if (l.type !== 'background') {
-                return l.source === oldSourceId; //layer.id;
-            }else{
-                return undefined;
-            }
-        });
-        const sourceLayerIds = new Set(layersWhitSource.map(l => l.id));
-        const layersWithBeforeId = layersWhitSource.map(layer => {
-            const index = allLayers.findIndex(item => item.id === layer.id);
-            const beforeLayer = allLayers.slice(index + 1).find(item => !sourceLayerIds.has(item.id));
-            return { layer, beforeId: beforeLayer?.id };
-        });
-        const newLS = createLayer(layer);
-        if (newLS) {
-            const newSourceSpec = newLS.sources[oldSourceId]; // layer.id
-
-            const diff = !propsEqual(newSourceSpec, oldSourceSpec);
-            if (diff) {
-                layersWhitSource.forEach(l => {
-                    map.removeLayer(l.id);
-                });
-                map.removeSource(oldSourceId); // layer.id
-                // console.log('update source', oldSourceId, layer, newSourceSpec);
-                map.addSource(oldSourceId, newSourceSpec); // layer.id
-                layersWithBeforeId.forEach(({ layer: mapLayer, beforeId }) => {
-                    if (beforeId && map.getLayer(beforeId)) {
-                        map.addLayer(mapLayer, beforeId);
-                    } else {
-                        map.addLayer(mapLayer);
-                    }
-                    // console.log('update layer for source', mapLayer.id);
-                });
-            }
-        }
+    const oldSourceSpec = currentStyle.sources[oldSourceId];
+    const newLS = layerSpecification ?? createLayer(layer);
+    const newSourceSpec = newLS?.sources[oldSourceId];
+    if (!oldSourceSpec) {
+        return;
     }
+    if (!newSourceSpec) {
+        throw new Error(`Cannot update source "${oldSourceId}": it is missing from the layer specification.`);
+    }
+    if (propsEqual(newSourceSpec, oldSourceSpec)) {
+        return;
+    }
+
+    const allLayers = currentStyle.layers;
+    const layersWithSource = allLayers.filter(l => l.type !== 'background' && l.source === oldSourceId);
+    const sourceLayerIds = new Set(layersWithSource.map(l => l.id));
+    const nextLayerOutsideSource: (LayerSpecification | undefined)[] = new Array(allLayers.length);
+    let nextOutsideSource: LayerSpecification | undefined;
+    for (let index = allLayers.length - 1; index >= 0; index--) {
+        const currentLayer = allLayers[index];
+        if (!sourceLayerIds.has(currentLayer.id)) {
+            nextOutsideSource = currentLayer;
+        }
+        nextLayerOutsideSource[index] = nextOutsideSource;
+    }
+    const layerIndexes = new Map(allLayers.map((currentLayer, index) => [currentLayer.id, index]));
+    const layersWithBeforeId = layersWithSource.map(currentLayer => {
+        const index = layerIndexes.get(currentLayer.id);
+        return {
+            layer: currentLayer,
+            beforeId: index !== undefined ? nextLayerOutsideSource[index]?.id : undefined
+        };
+    });
+
+    layersWithSource.forEach(currentLayer => {
+        map.removeLayer(currentLayer.id);
+    });
+    map.removeSource(oldSourceId);
+    map.addSource(oldSourceId, newSourceSpec);
+    layersWithBeforeId.forEach(({ layer: mapLayer, beforeId }) => {
+        if (beforeId && map.getLayer(beforeId)) {
+            map.addLayer(mapLayer, beforeId);
+        } else {
+            map.addLayer(mapLayer);
+        }
+    });
 }
 
-export function updateStyleLayerProperties(map: glMap, mllayer: StyleLayer, layer: ukisLayer) {
+export function updateStyleLayerProperties(
+    map: glMap,
+    mllayer: StyleLayer,
+    layer: ukisLayer,
+    styleLayerSpecification?: LayerSpecification
+) {
     // https://maplibre.org/maplibre-style-spec/layers/#layer-properties
     // paint -> map.setPaintProperty(l.id...)
     // layout -> map.setLayoutProperty(l.id...)
@@ -688,8 +706,17 @@ export function updateStyleLayerProperties(map: glMap, mllayer: StyleLayer, laye
     // source-layer -> mllayer.sourceLayer =
     // metadata -> TODO
 
-    const newLS = createLayer(layer);
-    const newStyleLayer = (newLS) ? newLS.layers.find(l => l.id === mllayer.id) : undefined;
+    const styleLayerId = (mllayer.metadata as IukisMetadata | undefined)?.[UKIS_METADATA.styleLayerID] ?? mllayer.id;
+    const newLS = styleLayerSpecification ? undefined : createLayer(layer);
+    const newStyleLayerSource = styleLayerSpecification ?? (newLS ? newLS.layers.find(l => l.id === styleLayerId) : undefined);
+    const newStyleLayer = newStyleLayerSource ? {
+        ...newStyleLayerSource,
+        id: mllayer.id,
+        metadata: {
+            ...(newStyleLayerSource.metadata as Record<string, unknown> | undefined),
+            [UKIS_METADATA.styleLayerID]: styleLayerId
+        }
+    } as LayerSpecification : undefined;
 
     if (newStyleLayer) {
         Object.entries(newStyleLayer).map((p) => {
@@ -702,7 +729,7 @@ export function updateStyleLayerProperties(map: glMap, mllayer: StyleLayer, laye
                         // Set opacity only if it is not ignored in a custom layer. Here we do not need to check for UKIS_METADATA.ignoreOpacity like on setOpacity because it is set in -> createLayer(layer) -> createCustomLayer
                         const oldProp = mllayer.getPaintProperty(key);
                         const newProp = item[1];
-                        if (oldProp !== newProp) {
+                        if (!propsEqual(oldProp as never, newProp as never)) {
                             if (map.getTerrain()) {
                                 // if has terrain use workaround remove and add layer
                                 return true;

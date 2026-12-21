@@ -465,11 +465,9 @@ export class MapMaplibreComponent {
         const ukismetadata = getUkisLayerMetadata(l as StyleLayer);
         const ukisID = UKIS_METADATA.layerID as keyof IukisMetadata;
         return ukismetadata[ukisID] === layer.id;
-      }).map(l => this.map.getLayer(l.id)).filter(l => l);
+      }).map(l => this.map.getLayer(l.id)).filter((l): l is StyleLayer => Boolean(l));
 
-      mllayers.forEach(l => {
-        this.mapSvc.updateMlLayer(l as any, layer, this.map);
-      });
+      this.mapSvc.updateMlLayers(mllayers, layer, this.map);
     }
   }
 }

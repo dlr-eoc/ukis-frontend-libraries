@@ -57,6 +57,8 @@
 * **@dlr-eoc/map-maplibre**
  - Use `VectorLayer.options.style` as style for all layers which are based on `createGeojsonLayer`; feature properties still take precedence ([#300](https://github.com/dlr-eoc/ukis-frontend-libraries/issues/300)).
  - Export `updateSourceTiles` to replace or transform tile URLs for a specified source.
+ - Safely merge vector style specifications by namespacing colliding layer/source IDs, reusing compatible sources, and supporting multiple background layers.
+ - Batch updates to multi-layer styles to reduce work when switching baselayers.
 
 * **@dlr-eoc/cookie-alert**
  - Replace `NgClass` with native class bindings.
@@ -118,6 +120,7 @@
  - Reorder multi-style layer groups correctly for every requested permutation, while avoiding redundant MapLibre `moveLayer` operations.
  - Detect layer additions, removals, and same-count replacements by ID rather than array length, then restore the requested MapLibre stacking order.
  - Keep style layers in their original stacking order when a source is refreshed, so updating a source does not change which layers appear above or below one another.
+ - Remove BKG world-style layers that reference unavailable TileJSON source layers, and use HTTPS for OpenMap glyph resources to match the MapLibre base style.
  - Use all layers in `getLayerbeforeId`. Filtering could skip an intervening layer from another type and change the stack when restoring it.
  - Allow the usage of different coordinate reference systems in WMTS requests. Use `WmtsLayer.params.matrixSetOptions.matrixSet`. and `WmtsLayer.params.matrixSetOptions.tileMatrixPrefix`
  - Add more types and fix type errors
