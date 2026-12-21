@@ -195,12 +195,9 @@ export function createTmsLayer<T extends ukisRasterLayer | ukisVectorLayer>(l: T
     } else if (l instanceof ukisVectorLayer) {
         const optionsStyle = l?.options?.style;
         if (optionsStyle && 'styleSpecification' in optionsStyle) {
-            let styleSpecification;
-            if(optionsStyle?.clone === false){
-                styleSpecification = l?.options?.style as StyleSpecification;
-            }else{
-                styleSpecification = clone(l?.options?.style) as StyleSpecification;
-            }
+            const styleSpecification = optionsStyle.clone === false
+                ? optionsStyle.styleSpecification as StyleSpecification
+                : clone(optionsStyle.styleSpecification) as StyleSpecification;
             const sourceKey = optionsStyle?.styleSource;
             Object.entries(styleSpecification.sources).forEach(item => {
                 const key = item[0];

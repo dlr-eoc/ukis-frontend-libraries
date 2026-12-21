@@ -964,12 +964,13 @@ export class MapOlService {
 
       const optionsStyle = l?.options?.style;
       if (optionsStyle && 'styleSpecification' in optionsStyle) {
-        applyBackground(newlayer, optionsStyle);
+        const styleSpecification = optionsStyle.styleSpecification;
+        applyBackground(newlayer, styleSpecification);
         /**
          * The urls from olsource are not used if sources.<source>.url are set in the open map style
          * if tms service is used or no correct TileJSON is available we have to override the urls
          */
-        applyStyle(newlayer, optionsStyle, optionsStyle?.styleSource).then(res => {
+        applyStyle(newlayer, styleSpecification, optionsStyle.styleSource).then(res => {
           this.setSubdomains(l, newlayer);
         });
       }

@@ -1,6 +1,6 @@
 import { CustomLayer, Layer, RasterLayer, VectorLayer, WmsLayer, WmtsLayer } from '@dlr-eoc/services-layers';
 import {
-    createWmsLayer, createWmtsLayer, createGeojsonLayer, createCustomLayer,
+    createWmsLayer, createWmtsLayer, createGeojsonLayer, createCustomLayer, createTmsLayer,
     createGetMapUrl, createGetTileUrl, createBaseLayer, updateSource, updateStyleLayerProperties
 } from './maplibre-layers.helpers';
 import testFeatureCollection from '@dlr-eoc/shared-assets/geojson/testFeatureCollection.json';
@@ -297,7 +297,38 @@ describe('MaplibreLayerHelpers', () => {
 
     //  TODO:createXyzLayer
 
-    //  TODO:createTmsLayer
+    it('uses the wrapped OpenMap style without requiring a source key', () => {
+        const styleSpecification: StyleSpecification = {
+            version: 8,
+            sources: {
+                basemap: {
+                    type: 'vector',
+                    url: 'https://example.test/tiles.json'
+                }
+            },
+            layers: [{
+                id: 'roads',
+                type: 'line',
+                source: 'basemap',
+                'source-layer': 'roads'
+            }]
+        };
+        const vectorLayer = new VectorLayer({
+            id: 'basemap',
+            name: 'Basemap',
+            type: 'tms',
+            options: {
+                style: {
+                    styleSpecification
+                }
+            }
+        });
+
+        const result = createTmsLayer(vectorLayer);
+
+        expect(result.sources['basemap']).toEqual(styleSpecification.sources['basemap']);
+        expect(result.layers[0].id).toBe('roads');
+    });
 
     //  TODO:createWfsLayer
 
