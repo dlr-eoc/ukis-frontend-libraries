@@ -241,6 +241,18 @@ export interface IRasterLayerOptions extends ILayerOptions {
   type: TRasterLayertype;
 }
 
+export interface IOpenMapStyle {
+  /** Vector StyleSpecification */
+  styleSpecification: any;
+  /** Either clone the style or use it directly. */
+  clone?: boolean;
+  /** styleSource=OpenMapStyle.sourceKey if style is a OpenMapStyle Obj */
+  styleSource?: string;
+}
+
+/** e.g. ol/style/Style */
+type otherStyle = IAnyObject | IAnyObject[] | ((...args: any[]) => any)
+
 export interface IVectorLayerOptions extends ILayerOptions {
   /** data: geojson data */
   data?: any;
@@ -248,10 +260,7 @@ export interface IVectorLayerOptions extends ILayerOptions {
   subdomains?: Array<string>;
   /** vector options like style, pointToLayer... depends on the map-library */
   options?: {
-    /** ol/style/Style */
-    style: any;
-    /** styleSource=OpenMapStyle.sourceKey if style is a OpenMapStyle Obj */
-    styleSource?: string;
+    style?: IOpenMapStyle | otherStyle;
     [k: string]: any;
   };
   /** if true clusters points | or set a Object with cluster options e.g. distance ... depends on the map-library */

@@ -829,12 +829,15 @@ export class OwcJsonService {
           if (content?.['styleSource']) {
             if (!layerOptions.options) {
               layerOptions.options = {
-                styleSource: content['styleSource'],
-                style: null
+                style: {
+                  styleSpecification: null,
+                  styleSource: content['styleSource'],
+                }
               };
             } else if (!layerOptions.options.style) {
-              layerOptions.options.style = {};
-              layerOptions.options.styleSource = content['styleSource'];
+              layerOptions.options.style = {}
+              layerOptions.options.style['styleSpecification'] = {};
+              layerOptions.options.style['styleSource'] = content['styleSource'];
             }
 
             let styleObj$: Observable<any> = of();
@@ -1562,7 +1565,8 @@ export class OwcJsonService {
           });
         }
       } else if (layer instanceof VectorLayer && layer.type === 'tms') {
-        if (layer?.options?.style && layer?.options?.styleSource) {
+        const optionsStyle = layer?.options?.style;
+        if (optionsStyle && 'styleSpecification' in optionsStyle && optionsStyle.styleSource) {
           offering.styles.push({
             name: null as never,
             title: `${layer.name}-StyleTitle`,
@@ -1570,8 +1574,8 @@ export class OwcJsonService {
             legendURL: (typeof layer.legendImg === 'string') ? layer.legendImg : null as never,
             content: {
               type: 'OpenMapStyle',
-              styleSource: layer.options.styleSource,
-              content: layer.options.style
+              styleSource: optionsStyle.styleSource,
+              content: optionsStyle.styleSpecification
             }
           });
         }

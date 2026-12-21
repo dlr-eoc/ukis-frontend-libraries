@@ -50,6 +50,9 @@
 * **@dlr-eoc/services-ogc**
  - Use `WmtsClient` from `@dlr-eoc/utils-ogc` and parse with `ol` not `jsonix`. `WmtsClientService.getCapabilities` now returns an OpenLayers-parsed capabilities object (capitalized keys, e.g. `Contents.TileMatrixSet`) instead of the old `jsonix` lowercase shape (e.g. `contents.tileMatrixSet`), and the default `version` changed from `'1.1.0'` to `'1.0.0'`.
 
+* **@dlr-eoc/services-layers:**
+ - Make `IVectorLayerOptions.options.style` optional and support generic map-library style values alongside typed `IOpenMapStyle` values. Now for Open Map Styles use e.g. `options.style.styleSpecification = greyscale`.
+
 ### Features
 * **@dlr-eoc/map-maplibre**
  - Use `VectorLayer.options.style` as style for all layers which are based on `createGeojsonLayer`; feature properties still take precedence ([#300](https://github.com/dlr-eoc/ukis-frontend-libraries/issues/300)).

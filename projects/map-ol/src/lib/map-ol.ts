@@ -35,6 +35,8 @@ import { Control as olControl } from 'ol/control';
 import olRasterSource from 'ol/source/Raster';
 import olSourceCluster from 'ol/source/Cluster';
 import olVectorLayer from 'ol/layer/Vector';
+import type { StyleLike } from 'ol/style/Style';
+import type { FlatStyleLike } from 'ol/style/flat';
 import { applyStyle } from 'ol-mapbox-style';
 import { collectionItemSetIndex, layerOrGroupSetOpacity, layerOrGroupSetVisible, layerOrGroupSetZIndex } from '@dlr-eoc/utils-maps';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults';
@@ -308,19 +310,20 @@ export class MapOlComponent {
 
   private updateTmsLayerParamsWith(oldLayer: olVectorLayer<VectorSource>, newLayer: Layer) {
     if (newLayer instanceof VectorLayer) {
-      if (newLayer.options) {
-        const style = newLayer.options.style;
-        const mapboxSourceKey = newLayer.options.styleSource;
+      const optionsStyle = newLayer?.options?.style;
+      if (optionsStyle && 'styleSpecification' in optionsStyle) {
+        const style = optionsStyle.styleSpecification;
+        const mapboxSourceKey = optionsStyle.styleSource;
         applyStyle(oldLayer, style, mapboxSourceKey);
       }
     }
   }
 
   private updateWfsLayerParamsWith(oldLayer: olVectorLayer<VectorSource>, newLayer: VectorLayer) {
-
     // step 1: update style
-    if (newLayer.options && newLayer.options.style !== oldLayer.getStyle()) {
-      oldLayer.setStyle(newLayer.options.style);
+    const style = newLayer?.options?.style;
+    if (style && !('styleSpecification' in style) &&  style !== oldLayer.getStyle()) {
+      oldLayer.setStyle(style as StyleLike | FlatStyleLike);
     }
 
     // step 2: update source
@@ -364,8 +367,8 @@ export class MapOlComponent {
       }
     }
 
-    if (newGeojsonLayer?.options?.style) {
-      oldLayer.setStyle(newGeojsonLayer.options.style);
+    if (newGeojsonLayer?.options?.style && !('styleSpecification' in newGeojsonLayer?.options?.style)) {
+      oldLayer.setStyle(newGeojsonLayer.options.style as StyleLike | FlatStyleLike);
     }
   }
 

@@ -20,11 +20,12 @@ export class VtileLayerAction {
     effect(() => {
 
       const tempLayer = this.layer();
-      if (tempLayer && tempLayer.options) {
+      const optionsStyle = tempLayer?.options?.style;
+      if (optionsStyle && 'styleSpecification' in optionsStyle) {
 
-        const style = tempLayer.options.style;
-        let index = style.layers.findIndex((l: any) => l.id === "water");
-        this.fillChanged.set((style.layers[index].paint["fill-color"] === this.fillColor) ? false : true);
+        const styleSpecification = optionsStyle.styleSpecification;
+        let index = styleSpecification.layers.findIndex((l: any) => l.id === "water");
+        this.fillChanged.set((styleSpecification.layers[index].paint["fill-color"] === this.fillColor) ? false : true);
       }
     })
 
@@ -32,14 +33,15 @@ export class VtileLayerAction {
 
   switchWater() {
     const tempLayer = this.layer();
-    if (tempLayer && tempLayer.options) {
-      const style = tempLayer.options.style;
-      let index = style.layers.findIndex((l: any) => l.id === "water")
+    const optionsStyle = tempLayer?.options?.style;
+    if (optionsStyle && 'styleSpecification' in optionsStyle) {
+      const styleSpecification = optionsStyle.styleSpecification;
+      let index = styleSpecification.layers.findIndex((l: any) => l.id === "water")
       if (!this.fillChanged()) {
-        style.layers[index].paint["fill-color"] = "rgba(0, 0, 0, 1)";
+        styleSpecification.layers[index].paint["fill-color"] = "rgba(0, 0, 0, 1)";
         this.fillChanged.set(true);
       } else {
-        style.layers[index].paint["fill-color"] = this.fillColor;
+        styleSpecification.layers[index].paint["fill-color"] = this.fillColor;
         this.fillChanged.set(false);
       }
 

@@ -145,8 +145,10 @@ export class MapOlLayersExample {
       url: 'https://{s}.tiles.geoservice.dlr.de/service/tms/1.0.0/planet_eoc@EPSG%3A900913@pbf/{z}/{x}/{y}.pbf?flipy=true',
       subdomains: ['a', 'b', 'c', 'd'],
       options: {
-        style: greyscale,
-        styleSource: 'planet_eoc'
+        style: {
+          styleSpecification: greyscale,
+          styleSource: 'planet_eoc'
+        }
       },
       visible: false,
       action: { component: VtileLayerAction, inputs: { layersSvc: this.layersSvc } },

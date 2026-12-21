@@ -676,8 +676,9 @@ export class MapCesiumService {
     let strokeWidth = 1;
     let clamp = false;
 
-    if(l.options && l.options.style){
-      const styleProperties = l.options.style(l.data)[0];
+    const optionsStyle = l?.options?.style;
+    if (l.options && typeof optionsStyle === 'function') {
+      const styleProperties = optionsStyle(l.data)[0];
       if(styleProperties){
       fillColor = Color.fromCssColorString(styleProperties.fill_.color_) || fillColor;
       strokeColor = Color.fromCssColorString(styleProperties.stroke_.color_) || strokeColor;

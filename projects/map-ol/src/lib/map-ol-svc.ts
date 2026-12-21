@@ -962,15 +962,14 @@ export class MapOlService {
       this.setCrossOrigin(l, newlayer);
       this.addEventsToLayer(l, newlayer, olsource);
 
-      const style = l?.options?.style;
-      const mapboxSourceKey = l?.options?.styleSource;
-      if (style && mapboxSourceKey) {
-        applyBackground(newlayer, style);
+      const optionsStyle = l?.options?.style;
+      if (optionsStyle && 'styleSpecification' in optionsStyle) {
+        applyBackground(newlayer, optionsStyle);
         /**
          * The urls from olsource are not used if sources.<source>.url are set in the open map style
          * if tms service is used or no correct TileJSON is available we have to override the urls
          */
-        applyStyle(newlayer, style, mapboxSourceKey).then(res => {
+        applyStyle(newlayer, optionsStyle, optionsStyle?.styleSource).then(res => {
           this.setSubdomains(l, newlayer);
         });
       }

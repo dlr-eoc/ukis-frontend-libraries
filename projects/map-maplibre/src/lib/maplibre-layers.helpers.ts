@@ -193,10 +193,16 @@ export function createTmsLayer<T extends ukisRasterLayer | ukisVectorLayer>(l: T
         layerSourceOrStyleSpecification = sl as LayerSourceSpecification;
 
     } else if (l instanceof ukisVectorLayer) {
-        if (l?.options?.style) {
-            const style = clone(l?.options?.style) as StyleSpecification;
-            const sourceKey = l?.options?.styleSource;
-            Object.entries(style.sources).forEach(item => {
+        const optionsStyle = l?.options?.style;
+        if (optionsStyle && 'styleSpecification' in optionsStyle) {
+            let styleSpecification;
+            if(optionsStyle?.clone === false){
+                styleSpecification = l?.options?.style as StyleSpecification;
+            }else{
+                styleSpecification = clone(l?.options?.style) as StyleSpecification;
+            }
+            const sourceKey = optionsStyle?.styleSource;
+            Object.entries(styleSpecification.sources).forEach(item => {
                 const key = item[0];
                 const source = item[1];
                 if (!(source as any).attribution && l.attribution) {
@@ -206,7 +212,7 @@ export function createTmsLayer<T extends ukisRasterLayer | ukisVectorLayer>(l: T
                     setSubdomains(l, source);
                 }
             });
-            style.layers.forEach(ls => {
+            styleSpecification.layers.forEach(ls => {
                 (ls.metadata as any) = Object.assign(ls.metadata as any || {}, addUkisLayerMetadata(l))
                 // Set not visible on start... This is not working with the new updateStyleLayerProperties
                 if (!ls.layout) {
@@ -217,8 +223,9 @@ export function createTmsLayer<T extends ukisRasterLayer | ukisVectorLayer>(l: T
                     ls.layout.visibility = (l.visible) ? 'visible' : 'none'
                 }
             });
-            layerSourceOrStyleSpecification = style as StyleSpecification;
+            layerSourceOrStyleSpecification = styleSpecification as StyleSpecification;
             // TODO: merge styles??? 
+            
         }
     }
     return layerSourceOrStyleSpecification;
@@ -307,7 +314,7 @@ export function createLayersFromGeojsonTypes(feature: MapGeoJSONFeature, l: ukis
         'stroke-width': 1.25,
         'circle-radius': 5
     } as const;
-    const layerStyle = l instanceof ukisVectorLayer ? l.options?.style : undefined;
+    const layerStyle = (l instanceof ukisVectorLayer && l.options?.style && 'styleSpecification' in l.options?.style) ? l.options.style.styleSpecification : undefined;
 
     const coalesce = <T>(key: keyof typeof defaultStyle) => {
         const style: DataDrivenPropertyValueSpecification<T> = ['coalesce', ['get', key], layerStyle?.[key] ?? defaultStyle[key]];
